@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinus und Kosinus im Bogenmaß – Entdecken und Üben</title>
+<style>
+:root{
+  --bg:#f6f3ec; --panel:#fffdf8; --ink:#1d1b17; --muted:#6b665c; --line:#d8d2c4; --soft:#ece7da;
+  --sin:#1b5fa6; --cos:#c4510a; --arc:#2d6a3e; --good:#2d6a3e; --bad:#a3262a;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#191816; --panel:#22201d; --ink:#ece8de; --muted:#a39e92; --line:#3b3832; --soft:#2c2a26;
+    --sin:#74b3ee; --cos:#f29559; --arc:#86c493; --good:#86c493; --bad:#f08e90;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px 80px}
+header{padding:36px 0 14px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 8px}
+header p{margin:0;color:var(--muted);max-width:64ch}
+nav{display:flex;flex-wrap:wrap;gap:2px 20px;padding:8px 0;font:600 .9rem system-ui,sans-serif;position:sticky;top:0;background:var(--bg);z-index:5;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--ink);outline:none}
+section{padding:36px 0 30px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{font-size:1.4rem;margin:0 0 4px}
+h3{font:700 .95rem system-ui,sans-serif;margin:0 0 8px;letter-spacing:.01em}
+.lead{color:var(--muted);margin:0 0 20px;max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+.grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:780px){.grid,.grid.even{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.panel+.panel{margin-top:16px}
+svg{display:block;width:100%;height:auto}
+svg text{font:13px system-ui,sans-serif;fill:var(--ink)}
+svg .tick{fill:var(--muted);font-size:12px}
+svg .axis{stroke:var(--muted);stroke-width:1}
+svg .gl{stroke:var(--line);stroke-width:1}
+svg .circ{fill:none;stroke:var(--ink);stroke-width:1.2}
+svg .pth{fill:none}
+svg .sn{stroke:var(--sin)}
+svg .cs{stroke:var(--cos)}
+svg .bg{stroke:var(--arc)}
+svg .fillsin{fill:var(--sin)}
+svg .fillcos{fill:var(--cos)}
+svg .dot{fill:var(--ink)}
+label,.ctl{font:600 .9rem system-ui,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
+button,select,input[type=text]{font:600 .9rem system-ui,sans-serif;color:var(--ink)}
+button{background:transparent;border:1px solid var(--ink);border-radius:4px;padding:5px 10px;cursor:pointer}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--ink);color:var(--bg)}
+button.primary:hover{opacity:.88;background:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--sin);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{padding:3px 8px;font-size:.82rem}
+select,input[type=text]{background:var(--panel);border:1px solid var(--ink);border-radius:4px;padding:5px 8px}
+input.ans{width:11em}
+.vals{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font:.95rem system-ui,sans-serif;margin:0}
+.vals dt{color:var(--muted)}
+.vals dd{margin:0;font-variant-numeric:tabular-nums}
+.sinc{color:var(--sin);font-weight:700}
+.cosc{color:var(--cos);font-weight:700}
+.legend{display:flex;gap:16px;font:.85rem system-ui,sans-serif;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:5px}
+ol.tasks{margin:18px 0 0;padding-left:1.3em}
+ol.tasks li{margin:8px 0}
+details{margin-top:4px;font-size:.95rem}
+summary{cursor:pointer;color:var(--muted);font:600 .85rem system-ui,sans-serif}
+details p{margin:6px 0 0}
+.steps{margin:0;padding-left:1.2em;font-size:.97rem}
+.steps li{margin:4px 0}
+.result{font-weight:700;margin:10px 0 0}
+.calc{background:var(--ink);color:var(--bg);font:1.4rem/1.3 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;border-radius:5px;min-height:4.4em;position:relative}
+.calc .mode{position:absolute;top:6px;left:12px;font-size:.7rem;letter-spacing:.08em;opacity:.8}
+.calc .expr{opacity:.75;font-size:1rem;padding-top:14px}
+.calc .out{text-align:right;font-size:1.5rem}
+table.cmp{border-collapse:collapse;width:100%;font:.95rem system-ui,sans-serif;margin-top:12px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+table.cmp tr.on td,table.cmp tr.on th{background:var(--soft)}
+.rule{border-left:3px solid var(--ink);padding:2px 0 2px 12px;margin:14px 0 0;font-size:.97rem}
+.rule p{margin:4px 0}
+#e-q{font-size:1.1rem;margin:0 0 12px}
+#e-in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+#e-fb{margin:12px 0 0;min-height:1.6em}
+.good{color:var(--good);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+.score{font:.9rem system-ui,sans-serif;color:var(--muted)}
+.hint{font-size:.95rem;color:var(--muted);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Sinus und Kosinus im Bogenmaß</h1>
+  <p>Fünf Bereiche zum Ausprobieren. Zuerst entdeckst du mit den Reglern, wie sich die Werte verhalten, danach übst du mit zufälligen Aufgaben.</p>
+</header>
+<nav aria-label="Bereiche">
+  <a href="#kreis">1 Einheitskreis</a>
+  <a href="#umkehren">2 Zwei Winkel zu einem Wert</a>
+  <a href="#ueber">3 Winkel über 2π</a>
+  <a href="#rechner">4 Taschenrechner</a>
+  <a href="#ueben">5 Üben</a>
+</nav>
+
+<!-- 1 -->
+<section id="kreis">
+  <h2>1 Einheitskreis</h2>
+  <p class="lead">Der Punkt P liegt auf dem Kreis mit Radius 1. Seine x-Koordinate ist cos x, seine y-Koordinate ist sin x. Die Länge des grünen Bogens ist der Winkel x im Bogenmaß.</p>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <label for="a-deg">Winkel x</label>
+        <input type="range" id="a-deg" min="0" max="360" step="1" value="30">
+        <div class="row"><label><input type="checkbox" id="a-snap"> auf 15°-Schritte einrasten</label></div>
+        <div class="chips" id="a-chips" aria-label="Sonderwinkel"></div>
+      </div>
+      <div class="panel">
+        <dl class="vals" id="a-vals" aria-live="polite"></dl>
+      </div>
+    </div>
+    <div>
+      <svg id="a-circle" viewBox="0 0 340 340" role="img" aria-label="Einheitskreis mit Punkt P, Sinus und Kosinus"></svg>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <svg id="a-graph" viewBox="0 0 480 230" role="img" aria-label="Graphen von Sinus und Kosinus im Intervall von 0 bis 2π"></svg>
+    <div class="legend"><span><i style="background:var(--sin)"></i>sin x</span><span><i style="background:var(--cos)"></i>cos x</span></div>
+  </div>
+  <ol class="tasks">
+    <li>Stelle x = π/6 ein (Knopf). Lies sin x und cos x ab. Wie groß ist der Winkel im Gradmaß?
+      <details><summary>Lösung</summary><p>30°. sin x = 0,5 und cos x ≈ 0,866.</p></details></li>
+    <li>Fahre langsam durch alle vier Quadranten. In welchen Quadranten haben sin x und cos x dasselbe Vorzeichen?
+      <details><summary>Lösung</summary><p>Im I. Quadranten sind beide positiv, im III. Quadranten beide negativ. Im II. und IV. Quadranten haben sie verschiedene Vorzeichen.</p></details></li>
+    <li>Finde zwei Winkel in [0; 2π] mit sin x = 0,5. Wie hängen sie zusammen?
+      <details><summary>Lösung</summary><p>π/6 und 5π/6. Die beiden Punkte liegen spiegelbildlich zur y-Achse, deshalb ergeben die Winkel zusammen π.</p></details></li>
+  </ol>
+</section>
+
+<!-- 2 -->
+<section id="umkehren">
+  <h2>2 Zwei Winkel zu einem Wert</h2>
+  <p class="lead">Zu sin x = c oder cos x = c gibt es in [0; 2π] meistens zwei Lösungen. Der Taschenrechner nennt nur einen Winkel. Hier siehst du, wie du den zweiten findest.</p>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <div class="row ctl">
+          <label><input type="radio" name="b-kind" value="sin" checked> sin x = c</label>
+          <label><input type="radio" name="b-kind" value="cos"> cos x = c</label>
+        </div>
+        <label for="b-c">Wert c: <span id="b-cval">0,500</span></label>
+        <input type="range" id="b-c" min="-1" max="1" step="any" value="0.5">
+        <div class="chips" id="b-chips" aria-label="Sonderwerte"></div>
+      </div>
+      <div class="panel">
+        <h3>Rechenweg</h3>
+        <ol class="steps" id="b-steps" aria-live="polite"></ol>
+        <p class="result" id="b-res"></p>
+      </div>
+    </div>
+    <div>
+      <svg id="b-circle" viewBox="0 0 340 340" role="img" aria-label="Einheitskreis mit den Lösungspunkten"></svg>
+    </div>
+  </div>
+  <ol class="tasks">
+    <li>Wähle sin x = 0,5. Welche Rechnung liefert den zweiten Winkel?
+      <details><summary>Lösung</summary><p>x₂ = π − α₁. Bei Kosinus ist es x₂ = 2π − α₁.</p></details></li>
+    <li>Wähle sin x = −0,5. Warum liegt der Wert vom Taschenrechner nicht in [0; 2π], und wie kommst du zu den Lösungen?
+      <details><summary>Lösung</summary><p>sin⁻¹ liefert nur Winkel zwischen −π/2 und π/2. Der Wert ist negativ. Die Lösungen sind π − α₁ und 2π + α₁.</p></details></li>
+    <li>Für welche Werte c gibt es nur eine Lösung?
+      <details><summary>Lösung</summary><p>Für c = 1 und c = −1. Dort berührt die Gerade den Kreis nur in einem Punkt.</p></details></li>
+  </ol>
+</section>
+
+<!-- 3 -->
+<section id="ueber">
+  <h2>3 Winkel über 2π</h2>
+  <p class="lead">Nach einer vollen Umdrehung (360° oder 2π) liegt der Punkt P wieder an derselben Stelle. Sinus und Kosinus wiederholen sich deshalb.</p>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <label for="c-deg">Winkel x</label>
+        <input type="range" id="c-deg" min="0" max="1080" step="1" value="390">
+        <div class="row"><label><input type="checkbox" id="c-snap"> auf 15°-Schritte einrasten</label></div>
+      </div>
+      <div class="panel">
+        <dl class="vals" id="c-vals" aria-live="polite"></dl>
+      </div>
+    </div>
+    <div>
+      <svg id="c-circle" viewBox="0 0 340 340" role="img" aria-label="Einheitskreis mit dem zurückgeführten Winkel"></svg>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <svg id="c-bar" viewBox="0 0 480 96" role="img" aria-label="Zahlenstrahl von 0 bis 6π in drei vollen Umdrehungen"></svg>
+  </div>
+  <ol class="tasks">
+    <li>Stelle 390° ein. Auf welchen Winkel in [0; 2π] lässt sich x zurückführen?
+      <details><summary>Lösung</summary><p>390° = 360° + 30°, also 13π/6 = 2π + π/6. Es gilt sin 13π/6 = sin π/6 = 0,5.</p></details></li>
+    <li>Gehe von dort 360° weiter. Was ändert sich bei sin x und cos x?
+      <details><summary>Lösung</summary><p>Nichts. Beide Werte bleiben gleich.</p></details></li>
+  </ol>
+</section>
+
+<!-- 4 -->
+<section id="rechner">
+  <h2>4 Taschenrechner: DEG oder RAD</h2>
+  <p class="lead">Der Taschenrechner kennt zwei Einstellungen. Beide Ergebnisse stehen in der Tabelle, die aktive Zeile ist markiert.</p>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <div class="row">
+          <label for="d-fn">Funktion</label>
+          <select id="d-fn">
+            <option value="sin">sin</option>
+            <option value="cos">cos</option>
+            <option value="asin">sin⁻¹</option>
+            <option value="acos">cos⁻¹</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="d-in">Eingabe</label>
+          <input type="text" id="d-in" value="30" size="12" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="row ctl">
+          <label><input type="radio" name="d-mode" value="DEG" checked> DEG (Gradmaß)</label>
+          <label><input type="radio" name="d-mode" value="RAD"> RAD (Bogenmaß)</label>
+        </div>
+        <div class="chips" id="d-chips" aria-label="Beispiele"></div>
+        <p class="hint">Du kannst π eintippen, zum Beispiel π/6 oder 2π/3.</p>
+      </div>
+    </div>
+    <div>
+      <div class="calc" id="d-screen" aria-live="polite"></div>
+      <table class="cmp" id="d-table"></table>
+    </div>
+  </div>
+  <div class="rule">
+    <p><b>DEG:</b> Der Winkel ist in Grad angegeben (zum Beispiel 40°). Typisch sind Dreiecke und Geometrie.</p>
+    <p><b>RAD:</b> Der Winkel steht ohne Gradzeichen oder mit π da. Typisch sind Gleichungen in [0; 2π] und die Graphen von sin x und cos x.</p>
+  </div>
+  <ol class="tasks">
+    <li>Berechne sin 30 in DEG und in RAD. Warum unterscheiden sich die Ergebnisse?
+      <details><summary>Lösung</summary><p>In DEG rechnet der Taschenrechner mit 30°. In RAD rechnet er mit 30 im Bogenmaß, das sind etwa 1720°.</p></details></li>
+    <li>Gib sin(π/6) ein. Welche Einstellung passt, welche gibt ein falsches Ergebnis?
+      <details><summary>Lösung</summary><p>RAD ergibt 0,5. In DEG wird π/6 ≈ 0,52 als Winkel von 0,52° gelesen und das Ergebnis ist etwa 0,009.</p></details></li>
+  </ol>
+</section>
+
+<!-- 5 -->
+<section id="ueben">
+  <h2>5 Üben</h2>
+  <p class="lead">Zufällige Aufgaben mit Rückmeldung. Antworten im Bogenmaß schreibst du als Vielfaches von π, zum Beispiel 5π/6. Statt π kannst du auch pi tippen.</p>
+  <div class="panel">
+    <div class="row">
+      <label for="e-type">Aufgabentyp</label>
+      <select id="e-type">
+        <option value="alle">alle gemischt</option>
+        <option value="conv">Grad und Bogenmaß umrechnen</option>
+        <option value="sign">Vorzeichen</option>
+        <option value="eq">Gleichungen lösen</option>
+        <option value="calc">Taschenrechner-Einstellung</option>
+        <option value="red">Winkel zurückführen</option>
+      </select>
+      <span class="score" id="e-score">Noch keine Aufgabe gelöst.</span>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+    <p id="e-q"></p>
+    <div id="e-in"></div>
+    <div class="row">
+      <button type="button" class="primary" id="e-check">Prüfen</button>
+      <button type="button" id="e-hint">Tipp</button>
+      <button type="button" id="e-pi" title="Fügt π in das zuletzt benutzte Feld ein">π einfügen</button>
+      <button type="button" id="e-next">Neue Aufgabe</button>
+    </div>
+    <p class="hint" id="e-hinttext" hidden></p>
+    <p id="e-fb" aria-live="polite"></p>
+  </div>
+</section>
+
+</div>
+
+<script>
+'use strict';
+const PI = Math.PI, TAU = 2 * Math.PI;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+const mod = v => { v = ((v % TAU) + TAU) % TAU; if (TAU - v < 1e-9) v = 0; return v; };
+
+/* ---------- Formatierung ---------- */
+function fmt(v, n = 3) {
+  if (Math.abs(v) < 0.5 * Math.pow(10, -n)) v = 0;
+  return v.toFixed(n).replace('.', ',').replace('-', '−');
+}
+function fmtTrim(v) {
+  return String(Number(v.toFixed(6))).replace('.', ',').replace('-', '−');
+}
+function fracPi(p, q) {
+  const g = gcd(p, q) || 1; p /= g; q /= g;
+  if (p === 0) return '0';
+  const a = Math.abs(p);
+  return (p < 0 ? '−' : '') + (a === 1 ? '' : a) + 'π' + (q === 1 ? '' : '/' + q);
+}
+function radStr(x) {
+  const n = Math.round(x / (PI / 12));
+  if (Math.abs(x - n * PI / 12) < 1e-5) return fracPi(n, 12);
+  return fmt(x, 3);
+}
+function angStr(x) {
+  const n = Math.round(x / (PI / 12));
+  if (Math.abs(x - n * PI / 12) < 1e-5) return fracPi(n, 12) + ' (' + String(n * 15).replace('-', '−') + '°)';
+  return fmt(x, 3) + ' (' + fmt(x * 180 / PI, 1) + '°)';
+}
+
+/* ---------- Auswertung von Eingaben ---------- */
+function evalExpr(s) {
+  s = String(s).trim().toLowerCase().replace(/,/g, '.').replace(/°/g, '').replace(/π|pi/g, 'PI');
+  s = s.replace(/(\d|\))\s*PI/g, '$1*PI').replace(/PI\s*(\d|\()/g, 'PI*$1');
+  if (!s || !/^(?:[0-9+\-*\/().\s]|PI)*$/.test(s)) return NaN;
+  try {
+    const v = Function('PI', '"use strict";return (' + s + ')')(PI);
+    return Number.isFinite(v) ? v : NaN;
+  } catch (e) { return NaN; }
+}
+
+/* ---------- Vorzeichen und exakte Werte ---------- */
+const S0 = { 0: '0', 30: '1/2', 45: '√2/2', 60: '√3/2', 90: '1' };
+function exact(kind, d) {
+  d = ((Math.round(d) % 360) + 360) % 360;
+  let ref, sg = 1;
+  if (kind === 'sin') {
+    if (d <= 90) ref = d; else if (d <= 180) ref = 180 - d;
+    else if (d <= 270) { ref = d - 180; sg = -1; } else { ref = 360 - d; sg = -1; }
+  } else {
+    if (d <= 90) ref = d; else if (d <= 180) { ref = 180 - d; sg = -1; }
+    else if (d <= 270) { ref = d - 180; sg = -1; } else ref = 360 - d;
+  }
+  const m = S0[kind === 'sin' ? ref : 90 - ref];
+  if (m === undefined) return null;
+  return m === '0' ? '0' : (sg < 0 ? '−' : '') + m;
+}
+function quadrant(d) {
+  const dm = ((d % 360) + 360) % 360;
+  if (dm % 90 === 0) return ['auf der x-Achse (rechts)', 'auf der y-Achse (oben)', 'auf der x-Achse (links)', 'auf der y-Achse (unten)'][dm / 90];
+  return ['I', 'II', 'III', 'IV'][Math.floor(dm / 90)] + '. Quadrant';
+}
+function signOf(kind, d) {
+  const dm = ((d % 360) + 360) % 360;
+  if (kind === 'sin') return dm === 0 || dm === 180 ? '0' : dm < 180 ? '+' : '−';
+  return dm === 90 || dm === 270 ? '0' : (dm < 90 || dm > 270) ? '+' : '−';
+}
+
+/* ---------- Kreis-Zeichnung ---------- */
+const CX = 170, CY = 170, RR = 125;
+const rad = d => d * PI / 180;
+const ptAt = (d, r = RR) => [CX + r * Math.cos(rad(d)), CY - r * Math.sin(rad(d))];
+function baseCircle() {
+  return `<line class="axis" x1="${CX - RR - 20}" y1="${CY}" x2="${CX + RR + 20}" y2="${CY}"/>
+<line class="axis" x1="${CX}" y1="${CY - RR - 20}" x2="${CX}" y2="${CY + RR + 20}"/>
+<circle class="circ" cx="${CX}" cy="${CY}" r="${RR}"/>
+<text class="tick" x="${CX + RR + 6}" y="${CY + 16}" text-anchor="start">1</text>
+<text class="tick" x="${CX - RR - 6}" y="${CY + 16}" text-anchor="end">−1</text>
+<text class="tick" x="${CX + 8}" y="${CY - RR - 6}" text-anchor="start">1</text>
+<text class="tick" x="${CX + 8}" y="${CY + RR + 16}" text-anchor="start">−1</text>`;
+}
+function arcPath(rr, d0, d1) {
+  let span = d1 - d0;
+  if (span < 0.05) return '';
+  if (span > 359.9) span = 359.9;
+  const e = d0 + span, a = ptAt(d0, rr), b = ptAt(e, rr);
+  return `M${a[0].toFixed(2)} ${a[1].toFixed(2)}A${rr} ${rr} 0 ${span > 180 ? 1 : 0} 0 ${b[0].toFixed(2)} ${b[1].toFixed(2)}`;
+}
+function setVals(el, rows) {
+  el.innerHTML = rows.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+}
+function bindSnap(range, box) {
+  box.addEventListener('change', () => {
+    if (box.checked) {
+      range.step = 15;
+      range.value = Math.round(range.value / 15) * 15;
+    } else range.step = 1;
+    range.dispatchEvent(new Event('input'));
+  });
+}
+
+/* ---------- Gemeinsame Lösungslogik (Bereich 2 und Übungen) ---------- */
+function solve(kind, c) {
+  const a = kind === 'sin' ? Math.asin(c) : Math.acos(c);
+  let xs = kind === 'sin' ? [mod(a), mod(PI - a)] : [mod(a), mod(TAU - a)];
+  xs.sort((p, q) => p - q);
+  const single = Math.abs(xs[0] - xs[1]) < 1e-6;
+  const lines = [];
+  const cs = fmt(c, 3);
+  if (kind === 'sin') {
+    lines.push(`Taschenrechner (RAD): sin⁻¹(${cs}) = α₁ = ${angStr(a)}`);
+    if (a >= 0) {
+      lines.push(`Zweiter Winkel: α₂ = π − α₁ = ${angStr(PI - a)}`);
+    } else {
+      lines.push('α₁ ist negativ und liegt nicht in [0; 2π].');
+      lines.push(`Spiegeln: x = π − α₁ = ${angStr(PI - a)}`);
+      lines.push(`Volle Umdrehung addieren: x = 2π + α₁ = ${angStr(TAU + a)}`);
+    }
+  } else {
+    lines.push(`Taschenrechner (RAD): cos⁻¹(${cs}) = α₁ = ${angStr(a)}`);
+    lines.push(`Zweiter Winkel: α₂ = 2π − α₁ = ${angStr(TAU - a)}`);
+  }
+  return { a, xs: single ? [xs[0]] : xs, lines };
+}
+
+/* ================= Bereich 1 ================= */
+(function () {
+  const R = $('#a-deg'), snap = $('#a-snap'), svg = $('#a-circle'), gr = $('#a-graph'), vals = $('#a-vals');
+  [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 270, 330, 360].forEach(d => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = fracPi(d, 180);
+    b.addEventListener('click', () => { R.value = d; update(); });
+    $('#a-chips').appendChild(b);
+  });
+  function update() {
+    const d = +R.value, x = rad(d), c = Math.cos(x), s = Math.sin(x);
+    const [px, py] = ptAt(d);
+    let h = baseCircle();
+    h += `<path class="pth bg" stroke-width="4" d="${arcPath(RR, 0, d)}"/>`;
+    h += `<line class="axis" x1="${CX}" y1="${CY}" x2="${px}" y2="${py}"/>`;
+    h += `<path class="pth" stroke="var(--ink)" stroke-width="1.2" d="${arcPath(30, 0, d)}"/>`;
+    h += `<line class="cs" stroke-width="3" x1="${CX}" y1="${CY}" x2="${px}" y2="${CY}"/>`;
+    h += `<line class="sn" stroke-width="3" x1="${px}" y1="${CY}" x2="${px}" y2="${py}"/>`;
+    h += `<circle class="dot" cx="${px}" cy="${py}" r="4.5"/>`;
+    h += `<text x="${px + (c >= 0 ? 8 : -8)}" y="${py + (s >= 0 ? -8 : 16)}" text-anchor="${c >= 0 ? 'start' : 'end'}" font-weight="600">P</text>`;
+    if (Math.abs(c) > 0.4) h += `<text x="${(CX + px) / 2}" y="${CY + (s >= 0 ? 17 : -8)}" text-anchor="middle">cos x</text>`;
+    if (Math.abs(s) > 0.15) {
+      const inside = Math.abs(px - CX) > 62, right = (c >= 0) !== inside;
+      h += `<text x="${px + (right ? 7 : -7)}" y="${(CY + py) / 2 + 4}" text-anchor="${right ? 'start' : 'end'}">sin x</text>`;
+    }
+    if (d > 12 && d < 348) { const m = ptAt(d / 2, 44); h += `<text x="${m[0]}" y="${m[1] + 4}" text-anchor="middle">x</text>`; }
+    svg.innerHTML = h;
+
+    const ex = k => exact(k, d);
+    const exS = ex('sin'), exC = ex('cos');
+    setVals(vals, [
+      ['Gradmaß', `${d}°`],
+      ['Bogenmaß', `${fracPi(d, 180)} ≈ ${fmt(x, 3)}`],
+      ['Quadrant', quadrant(d)],
+      ['<span class="cosc">cos x</span>', `${fmt(c)}${exC ? ' = ' + exC : ''}`],
+      ['<span class="sinc">sin x</span>', `${fmt(s)}${exS ? ' = ' + exS : ''}`],
+      ['Vorzeichen', `sin ${signOf('sin', d)}, cos ${signOf('cos', d)}`]
+    ]);
+
+    const X0 = 44, X1 = 464, MID = 115, AMP = 85, xm = t => X0 + (X1 - X0) * t / TAU, ym = v => MID - AMP * v;
+    let g = '';
+    [1, 0, -1].forEach(v => { g += `<line class="gl" x1="${X0}" y1="${ym(v)}" x2="${X1}" y2="${ym(v)}"/>`; });
+    g += `<line class="axis" x1="${X0}" y1="${ym(0)}" x2="${X1}" y2="${ym(0)}"/>`;
+    ['0', 'π/2', 'π', '3π/2', '2π'].forEach((t, i) => {
+      const xx = xm(i * PI / 2);
+      g += `<line class="gl" x1="${xx}" y1="${ym(1)}" x2="${xx}" y2="${ym(-1) + 4}"/><text class="tick" x="${xx}" y="${ym(-1) + 20}" text-anchor="middle">${t}</text>`;
+    });
+    g += `<text class="tick" x="${X0 - 8}" y="${ym(1) + 4}" text-anchor="end">1</text><text class="tick" x="${X0 - 8}" y="${ym(-1) + 4}" text-anchor="end">−1</text>`;
+    const pts = f => Array.from({ length: 121 }, (_, i) => { const t = TAU * i / 120; return `${xm(t).toFixed(1)},${ym(f(t)).toFixed(1)}`; }).join(' ');
+    g += `<polyline class="pth cs" stroke-width="2" points="${pts(Math.cos)}"/><polyline class="pth sn" stroke-width="2" points="${pts(Math.sin)}"/>`;
+    g += `<line x1="${xm(x)}" y1="${ym(1)}" x2="${xm(x)}" y2="${ym(-1)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+    g += `<circle class="fillcos" cx="${xm(x)}" cy="${ym(c)}" r="4.5"/><circle class="fillsin" cx="${xm(x)}" cy="${ym(s)}" r="4.5"/>`;
+    gr.innerHTML = g;
+  }
+  R.addEventListener('input', update);
+  bindSnap(R, snap);
+  update();
+})();
+
+/* ================= Bereich 2 ================= */
+(function () {
+  const R = $('#b-c'), svg = $('#b-circle'), steps = $('#b-steps'), res = $('#b-res'), cv = $('#b-cval');
+  const pre = [[-1, '−1'], [-Math.sqrt(3) / 2, '−√3/2'], [-Math.SQRT1_2, '−√2/2'], [-0.5, '−1/2'], [0, '0'], [0.5, '1/2'], [Math.SQRT1_2, '√2/2'], [Math.sqrt(3) / 2, '√3/2'], [1, '1']];
+  pre.forEach(([v, l]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = l;
+    b.addEventListener('click', () => { R.value = v; update(); });
+    $('#b-chips').appendChild(b);
+  });
+  function update() {
+    const kind = $('input[name=b-kind]:checked').value;
+    let c = +R.value; if (Math.abs(c) > 1) c = Math.sign(c);
+    cv.textContent = fmt(c, 3);
+    const S = solve(kind, c);
+    let h = baseCircle();
+    if (kind === 'sin') {
+      const y = CY - RR * c;
+      h += `<line class="sn" stroke-width="1.5" stroke-dasharray="5 4" x1="${CX - RR - 20}" y1="${y}" x2="${CX + RR + 20}" y2="${y}"/>`;
+    } else {
+      const x = CX + RR * c;
+      h += `<line class="cs" stroke-width="1.5" stroke-dasharray="5 4" x1="${x}" y1="${CY - RR - 20}" x2="${x}" y2="${CY + RR + 20}"/>`;
+    }
+    S.xs.forEach((xv, i) => {
+      const d = xv * 180 / PI, [px, py] = ptAt(d);
+      h += `<line class="axis" x1="${CX}" y1="${CY}" x2="${px}" y2="${py}"/>`;
+      h += `<path class="pth bg" stroke-width="2.5" d="${arcPath(i ? 44 : 30, 0, d)}"/>`;
+      h += `<circle class="dot" cx="${px}" cy="${py}" r="4.5"/>`;
+      const lab = S.xs.length === 1 ? 'x' : 'x' + (i ? '₂' : '₁');
+      const ox = px - CX, oy = py - CY, len = Math.hypot(ox, oy) || 1;
+      h += `<text x="${px + ox / len * 14}" y="${py + oy / len * 14 + 4}" text-anchor="middle" font-weight="600">${lab}</text>`;
+    });
+    svg.innerHTML = h;
+    steps.innerHTML = S.lines.map(l => `<li>${l}</li>`).join('');
+    res.textContent = S.xs.length === 1
+      ? `Eine Lösung in [0; 2π]: x = ${angStr(S.xs[0])}`
+      : `Lösungen in [0; 2π]: x₁ = ${angStr(S.xs[0])} und x₂ = ${angStr(S.xs[1])}`;
+  }
+  R.addEventListener('input', update);
+  $$('input[name=b-kind]').forEach(r => r.addEventListener('change', update));
+  update();
+})();
+
+/* ================= Bereich 3 ================= */
+(function () {
+  const R = $('#c-deg'), snap = $('#c-snap'), svg = $('#c-circle'), bar = $('#c-bar'), vals = $('#c-vals');
+  function update() {
+    const d = +R.value, k = Math.floor(d / 360), r = d - 360 * k, x = rad(r);
+    const [px, py] = ptAt(r);
+    let h = baseCircle();
+    h += `<path class="pth bg" stroke-width="4" d="${arcPath(RR, 0, r)}"/>`;
+    h += `<line class="axis" x1="${CX}" y1="${CY}" x2="${px}" y2="${py}"/>`;
+    h += `<circle class="dot" cx="${px}" cy="${py}" r="4.5"/>`;
+    h += `<text x="${CX + 60}" y="${CY + 70}" text-anchor="middle">k = ${k}</text>`;
+    svg.innerHTML = h;
+
+    let b = '';
+    const W = 440, X0 = 20, seg = W / 3, mx = X0 + W * d / 1080;
+    for (let j = 0; j < 3; j++) b += `<rect x="${X0 + j * seg}" y="40" width="${seg}" height="22" fill="${j < k ? 'var(--soft)' : 'none'}" stroke="var(--muted)"/>`;
+    ['0', '2π', '4π', '6π'].forEach((t, j) => { b += `<text class="tick" x="${X0 + j * seg}" y="82" text-anchor="middle">${t}</text>`; });
+    b += `<path d="M${mx} 38l-6 -10h12z" fill="var(--ink)"/><text x="${mx}" y="20" text-anchor="middle" font-weight="600">x</text>`;
+    bar.innerHTML = b;
+
+    setVals(vals, [
+      ['Gradmaß', k ? `${d}° = ${k} · 360° + ${r}°` : `${d}° (liegt schon in [0°; 360°))`],
+      ['Bogenmaß', k ? `${fracPi(d, 180)} = ${k} · 2π + ${fracPi(r, 180)}` : `${fracPi(d, 180)} (liegt schon in [0; 2π))`],
+      ['Volle Umdrehungen', `k = ${k}`],
+      ['<span class="sinc">sin x</span>', `sin ${fracPi(r, 180)} = ${fmt(Math.sin(x))}`],
+      ['<span class="cosc">cos x</span>', `cos ${fracPi(r, 180)} = ${fmt(Math.cos(x))}`]
+    ]);
+  }
+  R.addEventListener('input', update);
+  bindSnap(R, snap);
+  update();
+})();
+
+/* ================= Bereich 4 ================= */
+(function () {
+  const fnSel = $('#d-fn'), inp = $('#d-in'), screen = $('#d-screen'), table = $('#d-table');
+  const ex = [['sin', '30'], ['sin', 'π/6'], ['cos', '60'], ['cos', 'π/3'], ['asin', '0.5'], ['acos', '0.5']];
+  const name = { sin: 'sin', cos: 'cos', asin: 'sin⁻¹', acos: 'cos⁻¹' };
+  ex.forEach(([f, v]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = `${name[f]} ${v.replace('.', ',')}`;
+    b.addEventListener('click', () => { fnSel.value = f; inp.value = v; update(); });
+    $('#d-chips').appendChild(b);
+  });
+  function calc(f, v, mode) {
+    if (f === 'sin' || f === 'cos') {
+      const a = mode === 'DEG' ? rad(v) : v;
+      return { val: Math[f](a), unit: '' };
+    }
+    if (Math.abs(v) > 1) return null;
+    const r = Math[f](v);
+    return mode === 'DEG' ? { val: r * 180 / PI, unit: '°' } : { val: r, unit: '' };
+  }
+  function show(r, f, mode) {
+    if (!r) return 'Fehler';
+    const t = fmtTrim(r.val) + r.unit;
+    if (mode === 'RAD' && (f === 'asin' || f === 'acos')) return t + ' (= ' + radStr(r.val) + ')';
+    return t;
+  }
+  function update() {
+    const f = fnSel.value, mode = $('input[name=d-mode]:checked').value, v = evalExpr(inp.value);
+    if (isNaN(v)) { screen.innerHTML = `<span class="mode">${mode}</span><div class="expr">${name[f]}(…)</div><div class="out">Fehler</div>`; table.innerHTML = ''; return; }
+    const cur = calc(f, v, mode);
+    const shown = fmtTrim(v);
+    screen.innerHTML = `<span class="mode">${mode}</span><div class="expr">${name[f]}(${shown})</div><div class="out">${cur ? fmtTrim(cur.val) + cur.unit : 'Fehler'}</div>`;
+    const inv = f === 'asin' || f === 'acos';
+    const rowDeg = calc(f, v, 'DEG'), rowRad = calc(f, v, 'RAD');
+    const meaning = m => inv ? (m === 'DEG' ? 'Ergebnis als Winkel in Grad' : 'Ergebnis als Winkel im Bogenmaß')
+      : (m === 'DEG' ? `rechnet mit ${shown}°` : `rechnet mit ${shown} im Bogenmaß ≈ ${fmt(v * 180 / PI, 1)}°`);
+    table.innerHTML = `<tr><th>Einstellung</th><th>Ergebnis</th><th>Der Taschenrechner …</th></tr>
+<tr class="${mode === 'DEG' ? 'on' : ''}"><td>DEG</td><td>${show(rowDeg, f, 'DEG')}</td><td>${meaning('DEG')}</td></tr>
+<tr class="${mode === 'RAD' ? 'on' : ''}"><td>RAD</td><td>${show(rowRad, f, 'RAD')}</td><td>${meaning('RAD')}</td></tr>`;
+  }
+  fnSel.addEventListener('change', update);
+  inp.addEventListener('input', update);
+  $$('input[name=d-mode]').forEach(r => r.addEventListener('change', update));
+  update();
+})();
+
+/* ================= Bereich 5: Üben ================= */
+(function () {
+  const typeSel = $('#e-type'), qEl = $('#e-q'), inEl = $('#e-in'), fb = $('#e-fb'), hintEl = $('#e-hinttext');
+  const bCheck = $('#e-check'), bNext = $('#e-next'), bHint = $('#e-hint'), bPi = $('#e-pi'), scoreEl = $('#e-score');
+  let task = null, locked = false, total = 0, right = 0, lastField = null;
+  const tol = 0.006;
+  const field = (id, ph) => `<input type="text" class="ans" id="${id}" placeholder="${ph || ''}" autocomplete="off" spellcheck="false">`;
+  const modeSel = id => `<select id="${id}"><option value="">Einstellung wählen</option><option value="DEG">DEG</option><option value="RAD">RAD</option></select>`;
+  const signSel = id => `<select id="${id}"><option value="">–</option><option value="+">+</option><option value="-">−</option></select>`;
+  const val = id => $('#' + id).value;
+
+  function radJudge(v, t, sol) {
+    if (isNaN(v)) return { retry: true, msg: 'Das konnte ich nicht lesen. Schreibe zum Beispiel 5π/6.' };
+    if (Math.abs(v - t) < tol) return { ok: true, msg: 'Richtig. ' + sol };
+    if (Math.abs(v * PI - t) < tol) return { ok: false, msg: 'Es fehlt das π. ' + sol };
+    return { ok: false, msg: 'Nicht richtig. ' + sol };
+  }
+
+  function genConv() {
+    const deg = pick([15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360]);
+    if (Math.random() < 0.5) {
+      return {
+        q: `Gib <b>${deg}°</b> im Bogenmaß an. Schreibe als Vielfaches von π, zum Beispiel 5π/6.`,
+        inputs: field('e-i1', 'z. B. 5π/6'),
+        hint: `180° entsprechen π. Rechne ${deg}/180 und hänge π an.`,
+        check() { return radJudge(evalExpr(val('e-i1')), deg * PI / 180, `${deg}° = ${fracPi(deg, 180)}.`); }
+      };
+    }
+    return {
+      q: `Gib <b>${fracPi(deg, 180)}</b> im Gradmaß an.`,
+      inputs: field('e-i1', 'in Grad'),
+      hint: 'π entspricht 180°. Setze für π den Wert 180° ein.',
+      check() {
+        const v = evalExpr(val('e-i1'));
+        const sol = `${fracPi(deg, 180)} = ${deg}°.`;
+        if (isNaN(v)) return { retry: true, msg: 'Das konnte ich nicht lesen. Gib eine Zahl in Grad ein.' };
+        return Math.abs(v - deg) < 0.5 ? { ok: true, msg: 'Richtig. ' + sol } : { ok: false, msg: 'Nicht richtig. ' + sol };
+      }
+    };
+  }
+
+  function genSign() {
+    let n; do { n = 1 + rnd(23); } while (n % 6 === 0);
+    const x = fracPi(n, 12), d = n * 15;
+    const qd = Math.floor(d / 90), sS = d < 180 ? '+' : '-', cS = (d < 90 || d > 270) ? '+' : '-';
+    return {
+      q: `Welches Vorzeichen haben sin x und cos x für <b>x = ${x}</b>?`,
+      inputs: `<label>sin x ${signSel('e-i1')}</label><label>cos x ${signSel('e-i2')}</label>`,
+      hint: `Rechne in Grad um: ${x} entspricht ${d}°. In welchem Quadranten liegt das?`,
+      check() {
+        const a = val('e-i1'), b = val('e-i2');
+        const sol = `${x} = ${d}° liegt im ${['I', 'II', 'III', 'IV'][qd]}. Quadranten: sin ${sS === '+' ? '+' : '−'}, cos ${cS === '+' ? '+' : '−'}.`;
+        if (!a || !b) return { retry: true, msg: 'Wähle für beide Werte ein Vorzeichen.' };
+        return a === sS && b === cS ? { ok: true, msg: 'Richtig. ' + sol } : { ok: false, msg: 'Nicht richtig. ' + sol };
+      }
+    };
+  }
+
+  function genEq() {
+    const kind = pick(['sin', 'cos']);
+    const [c, label] = pick([[0.5, '0,5'], [-0.5, '−0,5'], [Math.SQRT1_2, '√2/2'], [-Math.SQRT1_2, '−√2/2'], [Math.sqrt(3) / 2, '√3/2'], [-Math.sqrt(3) / 2, '−√3/2']]);
+    const S = solve(kind, c), xs = S.xs;
+    const sol = `x = ${radStr(xs[0])} und x = ${radStr(xs[1])}. Rechenweg: ` + S.lines.join('; ') + '.';
+    return {
+      q: `Löse <b>${kind} x = ${label}</b> im Intervall [0; 2π]. Der Taschenrechner steht auf RAD.`,
+      inputs: `<label>x₁ ${field('e-i1', 'z. B. π/6')}</label><label>x₂ ${field('e-i2', 'z. B. 5π/6')}</label>`,
+      hint: kind === 'sin' ? 'Taschenrechner liefert α₁. Der zweite Winkel ist π − α₁. Bei negativem α₁ zusätzlich 2π addieren.' : 'Taschenrechner liefert α₁. Der zweite Winkel ist 2π − α₁.',
+      check() {
+        const u = [evalExpr(val('e-i1')), evalExpr(val('e-i2'))];
+        if (u.some(isNaN)) return { retry: true, msg: 'Trage beide Lösungen ein, zum Beispiel 5π/6.' };
+        const hit = (p, q) => Math.abs(p - q) < tol;
+        const ok = (hit(u[0], xs[0]) && hit(u[1], xs[1])) || (hit(u[0], xs[1]) && hit(u[1], xs[0]));
+        if (ok) return { ok: true, msg: 'Richtig. ' + sol };
+        const found = xs.filter(s => u.some(v => hit(v, s))).length;
+        return { ok: false, msg: (found === 1 ? 'Eine Lösung stimmt. ' : 'Nicht richtig. ') + sol };
+      }
+    };
+  }
+
+  function genCalc() {
+    if (Math.random() < 0.6) {
+      const f = pick(['sin', 'cos']);
+      let label, target, mode;
+      if (Math.random() < 0.5) {
+        const d = pick([10, 20, 25, 35, 40, 50, 55, 70, 80, 100, 110, 200]);
+        label = d + '°'; target = Math[f](rad(d)); mode = 'DEG';
+      } else {
+        const [l, v] = pick([['π/5', PI / 5], ['2π/5', 2 * PI / 5], ['3π/8', 3 * PI / 8], ['π/9', PI / 9], ['5π/9', 5 * PI / 9], ['4π/7', 4 * PI / 7], ['7π/5', 7 * PI / 5]]);
+        label = l; target = Math[f](v); mode = 'RAD';
+      }
+      return {
+        q: `Berechne <b>${f}(${label})</b>. Wähle die Einstellung und gib das Ergebnis auf drei Nachkommastellen an.`,
+        inputs: `${modeSel('e-i1')}${field('e-i2', 'Ergebnis')}`,
+        hint: 'Ein Gradzeichen bedeutet DEG. Steht π im Winkel, brauchst du RAD.',
+        check() {
+          const m = val('e-i1'), v = evalExpr(val('e-i2'));
+          const sol = `${f}(${label}) ≈ ${fmt(target)} mit Einstellung ${mode} (${mode === 'DEG' ? 'der Winkel ist in Grad angegeben' : 'der Winkel ist im Bogenmaß angegeben'}).`;
+          if (!m || isNaN(v)) return { retry: true, msg: 'Wähle die Einstellung und gib ein Ergebnis ein.' };
+          const okM = m === mode, okV = !isNaN(v) && Math.abs(v - target) < 0.002;
+          if (okM && okV) return { ok: true, msg: 'Richtig. ' + sol };
+          if (!okM) return { ok: false, msg: 'Falsche Einstellung. ' + sol };
+          return { ok: false, msg: 'Die Einstellung stimmt, das Ergebnis nicht. ' + sol };
+        }
+      };
+    }
+    const sc = pick([
+      ['Du löst sin x = 0,4 im Intervall [0; 2π].', 'RAD', 'Intervalle wie [0; 2π] sind im Bogenmaß angegeben.'],
+      ['Im Dreieck gilt cos α = 0,8. Gesucht ist α in Grad.', 'DEG', 'Gesucht ist ein Winkel in Grad.'],
+      ['Du berechnest sin(2π/3).', 'RAD', 'Der Winkel enthält π und ist damit im Bogenmaß angegeben.'],
+      ['Du berechnest cos 75°.', 'DEG', 'Das Gradzeichen zeigt: Gradmaß.'],
+      ['Du rechnest f(2) für den Graphen von f(x) = cos x.', 'RAD', 'Beim Funktionsgraphen ist x eine reelle Zahl, also das Bogenmaß.'],
+      ['Ein Winkel ist mit 115° gegeben.', 'DEG', 'Das Gradzeichen zeigt: Gradmaß.']
+    ]);
+    return {
+      q: `${sc[0]} Welche Einstellung brauchst du?`,
+      inputs: modeSel('e-i1'),
+      hint: 'Achte darauf, wie der Winkel angegeben oder gesucht ist: mit Gradzeichen, mit π oder als Zahl ohne Einheit.',
+      check() {
+        const m = val('e-i1');
+        if (!m) return { retry: true, msg: 'Wähle eine Einstellung.' };
+        return m === sc[1] ? { ok: true, msg: `Richtig: ${sc[1]}. ${sc[2]}` } : { ok: false, msg: `Nicht richtig. Richtig ist ${sc[1]}. ${sc[2]}` };
+      }
+    };
+  }
+
+  function genRed() {
+    const r = 1 + rnd(23), k = 1 + rnd(3);
+    if (Math.random() < 0.5) {
+      const x = fracPi(r + 24 * k, 12);
+      return {
+        q: `Führe <b>x = ${x}</b> auf einen Winkel in [0; 2π) zurück.`,
+        inputs: field('e-i1', 'z. B. π/6'),
+        hint: 'Ziehe volle Umdrehungen ab, das sind Vielfache von 2π.',
+        check() { return radJudge(evalExpr(val('e-i1')), r * PI / 12, `${x} = ${k} · 2π + ${fracPi(r, 12)}.`); }
+      };
+    }
+    const d = 15 * r + 360 * k;
+    return {
+      q: `Führe <b>${d}°</b> auf einen Winkel in [0°; 360°) zurück.`,
+      inputs: field('e-i1', 'in Grad'),
+      hint: 'Ziehe volle Umdrehungen ab, das sind Vielfache von 360°.',
+      check() {
+        const v = evalExpr(val('e-i1')), sol = `${d}° = ${k} · 360° + ${15 * r}°.`;
+        if (isNaN(v)) return { retry: true, msg: 'Das konnte ich nicht lesen. Gib eine Zahl in Grad ein.' };
+        return Math.abs(v - 15 * r) < 0.5 ? { ok: true, msg: 'Richtig. ' + sol } : { ok: false, msg: 'Nicht richtig. ' + sol };
+      }
+    };
+  }
+
+  const gens = { conv: genConv, sign: genSign, eq: genEq, calc: genCalc, red: genRed };
+  function newTask(focus) {
+    const t = typeSel.value === 'alle' ? pick(Object.keys(gens)) : typeSel.value;
+    task = gens[t]();
+    locked = false;
+    qEl.innerHTML = task.q;
+    inEl.innerHTML = task.inputs;
+    fb.textContent = '';
+    hintEl.hidden = true; hintEl.textContent = '';
+    bCheck.disabled = false; bHint.disabled = false;
+    lastField = null;
+    const f = $('input,select', inEl); if (f && focus === true) f.focus();
+  }
+  function check() {
+    if (locked || !task) return;
+    const r = task.check();
+    if (r.retry) { fb.textContent = r.msg; return; }
+    locked = true; total++; if (r.ok) right++;
+    fb.innerHTML = `<span class="${r.ok ? 'good' : 'bad'}">${r.ok ? 'Richtig.' : 'Leider falsch.'}</span> ${r.msg.replace(/^(Richtig\.|Nicht richtig\.|Falsche Einstellung\.)\s*/, '')}`;
+    scoreEl.textContent = `Richtig: ${right} von ${total}`;
+    $$('input,select', inEl).forEach(e => e.disabled = true);
+    bCheck.disabled = true; bHint.disabled = true;
+    bNext.focus();
+  }
+  inEl.addEventListener('focusin', e => { if (e.target.matches('input')) lastField = e.target; });
+  inEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  bPi.addEventListener('click', () => {
+    const f = lastField && !lastField.disabled ? lastField : $('input[type=text]:not(:disabled)', inEl);
+    if (!f) return;
+    const s = f.selectionStart ?? f.value.length, e2 = f.selectionEnd ?? s;
+    f.value = f.value.slice(0, s) + 'π' + f.value.slice(e2);
+    f.focus(); f.setSelectionRange(s + 1, s + 1);
+  });
+  bCheck.addEventListener('click', check);
+  bNext.addEventListener('click', () => newTask(true));
+  bHint.addEventListener('click', () => { hintEl.textContent = task.hint; hintEl.hidden = false; });
+  typeSel.addEventListener('change', () => newTask(true));
+  newTask(false);
+  window.__uebung = { gens, solve, evalExpr, fracPi, exact };
+})();
+</script>
+</body>
+</html>
