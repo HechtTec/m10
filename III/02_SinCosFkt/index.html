@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sinus und Kosinus entdecken</title><style>
+:root{
+  --bg:#f6f3ec;--panel:#fffdf8;--ink:#1d1b17;--muted:#6b665c;--line:#d8d2c4;--soft:#ece7da;
+  --sin:#1b5fa6;--f:#c4262e;--arc:#2d6a3e;--good:#2d6a3e;--bad:#a3262a;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#191816;--panel:#22201d;--ink:#ece8de;--muted:#a39e92;--line:#3b3832;--soft:#2c2a26;
+    --sin:#74b3ee;--f:#f08e90;--arc:#86c493;--good:#86c493;--bad:#f08e90}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Aptos,"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px 80px}
+header{padding:36px 0 14px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 8px}
+header p{margin:0;color:var(--muted);max-width:64ch}
+.tag{display:inline-block;font-weight:700;font-size:.85rem;color:var(--bad);border:1px solid var(--bad);border-radius:4px;padding:1px 8px;margin-bottom:8px}
+nav{display:flex;flex-wrap:wrap;gap:2px 20px;padding:8px 0;font-weight:600;font-size:.9rem;position:sticky;top:0;background:var(--bg);z-index:5;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--ink);outline:none}
+section{padding:36px 0 30px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{font-size:1.4rem;margin:0 0 4px}
+h3{font-weight:700;font-size:.95rem;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 20px;max-width:68ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.panel+.panel{margin-top:16px}
+svg{display:block;width:100%;height:auto}
+label,.ctl{font-weight:600;font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0}
+input[type=range]{width:100%;accent-color:var(--ink);margin:6px 0}
+button{font:inherit;font-weight:600;font-size:.9rem;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:4px;padding:5px 10px;cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--sin);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;font-size:1.02rem;margin:0 0 8px}
+.legend i{display:inline-block;width:20px;height:4px;vertical-align:middle;margin-right:6px}
+#lg-blue{color:var(--sin)}#lg-red{color:var(--f)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-top:10px}
+#val{font-weight:700;color:var(--f);min-width:6.5em;font-size:1.1rem;font-variant-numeric:tabular-nums}
+#readout{min-height:1.6em;font-size:.9rem;color:var(--muted);margin-top:8px}
+.cb{color:var(--sin);font-weight:700}.cr{color:var(--f);font-weight:700}
+table.cmp{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+table.cmp th{background:var(--soft);font-weight:700}
+table.cmp.m td,table.cmp.m th{font-size:.88rem}
+#meas{margin-top:10px}
+ol.tasks{margin:18px 0 0;padding-left:1.4em}
+ol.tasks>li{margin:16px 0}
+ol.tasks>li::marker{font-weight:700}
+p.op{margin:0 0 4px;font-weight:600}p.ln{margin:6px 0}
+.bl{display:inline-block;border-bottom:1.5px solid var(--ink);height:1.1em;vertical-align:baseline;margin:0 2px}
+.ans{color:var(--good);font-weight:700;border-bottom:1.5px solid var(--good)}
+details{margin-top:4px;font-size:.95rem}
+summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.85rem}
+details p{margin:6px 0 0}
+.rule{border-left:3px solid var(--ink);padding:2px 0 2px 12px;margin:14px 0 0;font-size:.97rem}
+.rule p{margin:4px 0}
+.rule.good{border-color:var(--good)}.rule.bad{border-color:var(--bad)}
+.zus{margin-top:18px}
+sub{font-size:.75em}
+@media print{nav{display:none}.opts{display:none}}
+
+.svgbox svg{background:var(--panel)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btns button.sm{padding:3px 8px;font-size:.85rem}
+.def{border:1.5px solid var(--ink);border-radius:6px;padding:12px 16px;margin:14px 0;background:var(--panel)}
+.def b.t{color:var(--f)}
+.note{font-size:.92rem;color:var(--muted)}
+table.cmp td.c,table.cmp th.c{text-align:center}
+.ok{color:var(--good);font-weight:700}
+</style></head><body><div class="wrap">
+<header><h1>Sinus und Kosinus entdecken</h1><p>Mit dem Einheitskreis entsteht der Graph der Sinusfunktion von selbst. Bewege den Regler und beobachte die Spur.</p></header>
+<nav aria-label="Bereiche"><a href="#s1">1 Entdecken am Einheitskreis</a><a href="#s2">2 Trigonometrische Funktionen</a><a href="#s3">3 Nullstellen</a><a href="#s4">4 Kosinus als verschobene Sinusfunktion</a></nav>
+
+<section id="s1"><h2>1 Entdecken am Einheitskreis</h2>
+<p class="lead">Der Punkt P läuft auf dem Einheitskreis (Radius 1). Der Winkel x wird im Bogenmaß gemessen: x ist die Länge des grünen Kreisbogens. Die Höhe von P ist der Wert sin (x). Die Spur im rechten Koordinatensystem ist der Graph der Sinusfunktion.</p>
+<div id="w1"></div>
+<ol class="tasks">
+<li><p class="op">Schalte den Kosinus ein. Stelle die Werte der Tabelle ein, lies sin (x) und cos (x) ab und trage sie ein.</p><table class="cmp"><tr><th>x</th><th class="c">sin (x)</th><th class="c">cos (x)</th></tr><tr><td>0</td><td class="c"><span class="bl" style="min-width:4ch"></span></td><td class="c"><span class="bl" style="min-width:4ch"></span></td></tr><tr><td>π/6</td><td class="c"><span class="bl" style="min-width:4ch"></span></td><td class="c"><span class="bl" style="min-width:4ch"></span></td></tr><tr><td>π/2</td><td class="c"><span class="bl" style="min-width:4ch"></span></td><td class="c"><span class="bl" style="min-width:4ch"></span></td></tr><tr><td>π</td><td class="c"><span class="bl" style="min-width:4ch"></span></td><td class="c"><span class="bl" style="min-width:4ch"></span></td></tr><tr><td>3π/2</td><td class="c"><span class="bl" style="min-width:4ch"></span></td><td class="c"><span class="bl" style="min-width:4ch"></span></td></tr><tr><td>2π</td><td class="c"><span class="bl" style="min-width:4ch"></span></td><td class="c"><span class="bl" style="min-width:4ch"></span></td></tr></table></li>
+<li><p class="op">Bewege den Regler von 0 bis 2π. Beschreibe, wie sich die Höhe von P und die Spur verändern.</p><p class="ln">Die Höhe von P steigt von <span class="bl" style="min-width:3ch"></span> auf <span class="bl" style="min-width:3ch"></span> (bei x = <span class="bl" style="min-width:5ch"></span>), sinkt auf <span class="bl" style="min-width:3ch"></span> (bei x = π), dann auf <span class="bl" style="min-width:3ch"></span> (bei x = 3π/2) und steigt wieder auf 0. Die Spur ist der <span class="bl" style="min-width:22ch"></span>.</p></li>
+<li><p class="op">Stelle Werte größer als 2π ein. Beschreibe, was nach einer vollen Umdrehung passiert, und gib die Periodenlänge p und die Wertemenge W an.</p><p class="ln">Der Graph <span class="bl" style="min-width:13ch"></span>. Periodenlänge p = <span class="bl" style="min-width:4ch"></span>, Wertemenge W = <span class="bl" style="min-width:8ch"></span>.</p></li>
+</ol></section>
+
+<section id="s2"><h2>2 Trigonometrische Funktionen</h2>
+<p class="lead">Am Einheitskreis hängen Winkel und Koordinaten von P zusammen. Dafür gibt es einen Fachbegriff.</p>
+<div class="def"><p style="margin:0 0 6px"><b class="t">Fachbegriff: Trigonometrische Funktionen</b> (auch Winkelfunktionen)</p>
+<p style="margin:0">Die Sinusfunktion x ↦ sin (x) und die Kosinusfunktion x ↦ cos (x) ordnen dem Winkel x im Bogenmaß eine Koordinate des Punktes P auf dem Einheitskreis zu. Sie gehören zu den <b>trigonometrischen Funktionen</b>. Beide sind für alle reellen Zahlen definiert und haben die Wertemenge [−1; 1]. Zu negativen Winkeln gehört eine Drehung im Uhrzeigersinn, zu Winkeln größer als 2π gehören weitere Umdrehungen.</p></div>
+<ol class="tasks" start="4"><li><p class="op">Ergänze mithilfe des Einheitskreises.</p><p class="ln">Für den Punkt P gilt P (<span class="bl" style="min-width:8ch"></span> | <span class="bl" style="min-width:8ch"></span>). Die Funktionen sin und cos heißen <span class="bl" style="min-width:14ch"></span> Funktionen.</p></li></ol></section>
+
+<section id="s3"><h2>3 Nullstellen</h2>
+<p class="lead">Eine Nullstelle ist ein x-Wert, für den der Funktionswert 0 ist. Am Einheitskreis liegt P dann auf einer Koordinatenachse. Die Sprungmarken helfen dir beim Einstellen.</p>
+<div id="w3"></div>
+<ol class="tasks" start="5">
+<li><p class="op">Gib alle Nullstellen der Sinusfunktion im Bereich 0 ≤ x ≤ 4π an und beschreibe, wo P dann liegt.</p><p class="ln">Nullstellen: <span class="bl" style="min-width:18ch"></span>. P liegt auf der <span class="bl" style="min-width:7ch"></span>, in den Punkten (1 | 0) und (−1 | 0).</p></li>
+<li><p class="op">Gib alle Nullstellen der Kosinusfunktion im Bereich 0 ≤ x ≤ 4π an und beschreibe, wo P dann liegt.</p><p class="ln">Nullstellen: <span class="bl" style="min-width:22ch"></span>. P liegt auf der <span class="bl" style="min-width:7ch"></span>, in den Punkten (0 | 1) und (0 | −1).</p></li>
+<li><p class="op">Formuliere für beide Funktionen eine Gleichung für alle Nullstellen x<sub>k</sub> mit k ∈ ℤ.</p><p class="ln">Sinus: x<sub>k</sub> = <span class="bl" style="min-width:5ch"></span>. Kosinus: x<sub>k</sub> = <span class="bl" style="min-width:10ch"></span>.</p></li>
+</ol></section>
+
+<section id="s4"><h2>4 Kosinus als verschobene Sinusfunktion</h2>
+<p class="lead">Die Graphen von Sinus und Kosinus sehen gleich aus, liegen aber an verschiedenen Stellen. Verschiebe den Graphen der Sinusfunktion mit dem Regler, bis er auf dem Graphen der Kosinusfunktion liegt.</p>
+<div id="w4"></div>
+<ol class="tasks" start="8">
+<li><p class="op">Beschreibe, wie der Graph der Sinusfunktion verschoben werden muss, damit er mit dem Graphen der Kosinusfunktion übereinstimmt.</p><p class="ln">Der Graph der Sinusfunktion wird um <span class="bl" style="min-width:5ch"></span> in <span class="bl" style="min-width:8ch"></span> x-Richtung verschoben, also nach <span class="bl" style="min-width:6ch"></span>.</p></li>
+<li><p class="op">Begründe deine Antwort mit den Hochpunkten der beiden Graphen.</p><p class="ln">Der erste Hochpunkt der Sinusfunktion liegt bei x = <span class="bl" style="min-width:5ch"></span>, der der Kosinusfunktion bei x = <span class="bl" style="min-width:3ch"></span>. Der Hochpunkt wandert also um π/2 nach links.</p></li>
+<li><p class="op">Ergänze die Gleichung.</p><p class="ln">cos (x) = sin (x + <span class="bl" style="min-width:5ch"></span>)</p></li>
+</ol>
+<div class="rule"><p><b>Merke:</b> Der Graph der Kosinusfunktion entsteht aus dem Graphen der Sinusfunktion durch Verschiebung um π/2 in negative x-Richtung. Es gilt cos (x) = sin (x + π/2). Die Nullstellen des Kosinus liegen deshalb um π/2 links von denen des Sinus.</p></div></section>
+
+</div><script>
+const PI=Math.PI,TAU=2*PI,MINUS='−',NBSP=' ',TEACHER=false;
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const nb=s=>s.replace(/\b(sin|cos) \(/g,'$1'+NBSP+'(');
+const num=(v,d=2)=>{let s=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toString().replace('.',',');if(s==='-0')s='0';return s.replace('-',MINUS)};
+function fracPi(x){ if(Math.abs(x)<1e-9) return '0'; const r=x/PI;
+  for(let d=1;d<=12;d++){const n=Math.round(r*d); if(n!==0&&Math.abs(r*d-n)<1e-7){const g=gcd(n,d),a=n/g,b=d/g;
+    return (a<0?MINUS:'')+((Math.abs(a)===1?'':Math.abs(a))+'π')+(b===1?'':'/'+b);} } return null; }
+const fx=x=>fracPi(x)||num(x,2);
+const SVGNS='http://www.w3.org/2000/svg';
+function arrowDefs(){return '<defs><marker id="ak%ID%" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ag%ID%" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--arc)"/></marker></defs>';}
+function tickLabels(X0,sc,Y0,xmax,xmin){ let s='<g font-size="14" fill="var(--ink)" text-anchor="middle">';
+  for(let n=Math.ceil(xmin/(PI/2)*1);n<=Math.floor(xmax/(PI/2)+1e-9);n++){ if(n===0)continue; const x=n*PI/2, X=X0+sc*x;
+    s+='<line x1="'+X+'" x2="'+X+'" y1="'+(Y0-4)+'" y2="'+(Y0+4)+'" stroke="var(--ink)"/>';
+    const a=Math.abs(n), sg=n<0?MINUS:'';
+    if(n%2===0){ const q=a/2; s+='<text x="'+X+'" y="'+(Y0+24)+'">'+sg+(q===1?'':q)+'π</text>'; }
+    else { s+='<text x="'+X+'" y="'+(Y0+22)+'" font-size="12">'+sg+(a===1?'':a)+'π</text><line x1="'+(X-9)+'" x2="'+(X+9)+'" y1="'+(Y0+26)+'" y2="'+(Y0+26)+'" stroke="var(--ink)"/><text x="'+X+'" y="'+(Y0+39)+'" font-size="12">2</text>'; } }
+  return s+'</g>'; }
+function path(f,x0,x1,X0,sc,Y0,R,step){ let d='',n=Math.max(2,Math.ceil((x1-x0)/(step||0.02))); for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n; d+=(i?'L':'M')+(X0+sc*x).toFixed(1)+' '+(Y0-R*f(x)).toFixed(1);} return d; }
+
+/* ---------- Einheitskreis mit Spur ---------- */
+function traceWidget(root,cfg){
+  const id=cfg.id, W=880,H=400, CX=170,CY=200,R=110, GX=390, SC=36, XMAX=4*PI;
+  const st={deg:cfg.start||0,cos:!!cfg.cos,arc:true,zeros:!!cfg.zeros,play:false};
+  root.innerHTML='<div class="panel"><div class="legend"><span id="lb'+id+'" style="color:var(--sin)">y = sin (x)</span><span id="lc'+id+'" style="color:var(--f)"></span></div>'+
+   '<div class="svgbox" id="sv'+id+'"></div><div id="ro'+id+'" style="min-height:1.6em;margin-top:6px;font-size:.95rem"></div>'+
+   '<div class="ctl"><span>Winkel x</span><input type="range" min="0" max="720" step="1" value="'+st.deg+'" id="sl'+id+'" aria-label="Winkel x"><span id="va'+id+'" style="font-weight:700;min-width:8.5em;color:var(--sin)"></span></div>'+
+   '<div class="row"><label><input type="checkbox" id="ck'+id+'"'+(st.cos?' checked':'')+'> Kosinus anzeigen</label><label><input type="checkbox" id="ca'+id+'" checked> Bogenlänge x</label>'+
+   (cfg.zerosBox?'<label><input type="checkbox" id="cz'+id+'"'+(st.zeros?' checked':'')+'> Nullstellen markieren (zur Kontrolle)</label>':'')+
+   '<button id="pl'+id+'" type="button">Animation starten</button></div><div class="btns" id="jp'+id+'"></div></div>';
+  const $=s=>root.querySelector('#'+s+id);
+  const jumps=cfg.jumps; $('jp').innerHTML=jumps.map(j=>'<button class="sm" type="button" data-d="'+j[0]+'">x = '+j[1]+'</button>').join('');
+  function draw(){
+    const x=st.deg*PI/180, sx=Math.sin(x), cx=Math.cos(x), Px=CX+R*cx, Py=CY-R*sx, gx=GX+SC*x;
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Einheitskreis und Graph">'+arrowDefs().replace(/%ID%/g,id).replace(/%ID%/g,id);
+    // Gitter Graph
+    s+='<g stroke="var(--line)" stroke-width="1">'; for(let n=0;n<=8;n++) s+='<line x1="'+(GX+SC*n*PI/2)+'" x2="'+(GX+SC*n*PI/2)+'" y1="'+(CY-1.35*R)+'" y2="'+(CY+1.35*R)+'"/>';
+    for(let y=-1;y<=1;y+=0.5) s+='<line x1="'+GX+'" x2="'+(GX+SC*XMAX+10)+'" y1="'+(CY-R*y)+'" y2="'+(CY-R*y)+'"/>'; s+='</g>';
+    // Gitter Kreis
+    s+='<g stroke="var(--line)" stroke-width="1"><line x1="'+(CX-1.3*R)+'" x2="'+(CX+1.3*R)+'" y1="'+(CY-R/2)+'" y2="'+(CY-R/2)+'"/><line x1="'+(CX-1.3*R)+'" x2="'+(CX+1.3*R)+'" y1="'+(CY+R/2)+'" y2="'+(CY+R/2)+'"/></g>';
+    // Achsen
+    s+='<g stroke="var(--ink)" stroke-width="1.6"><line x1="'+(CX-1.35*R)+'" x2="'+(CX+1.35*R)+'" y1="'+CY+'" y2="'+CY+'" marker-end="url(#ak'+id+')"/><line x1="'+CX+'" x2="'+CX+'" y1="'+(CY+1.35*R)+'" y2="'+(CY-1.38*R)+'" marker-end="url(#ak'+id+')"/>'+
+       '<line x1="'+(GX-8)+'" x2="'+(GX+SC*XMAX+14)+'" y1="'+CY+'" y2="'+CY+'" marker-end="url(#ak'+id+')"/><line x1="'+GX+'" x2="'+GX+'" y1="'+(CY+1.35*R)+'" y2="'+(CY-1.38*R)+'" marker-end="url(#ak'+id+')"/></g>';
+    s+='<g font-size="13" fill="var(--ink)"><text x="'+(CX+R+4)+'" y="'+(CY+16)+'">1</text><text x="'+(CX-R-14)+'" y="'+(CY+16)+'">'+MINUS+'1</text><text x="'+(CX+8)+'" y="'+(CY-R-4)+'">1</text><text x="'+(CX+8)+'" y="'+(CY+R+14)+'">'+MINUS+'1</text>'+
+       '<text x="'+(GX-18)+'" y="'+(CY-R+5)+'">1</text><text x="'+(GX-30)+'" y="'+(CY+R+5)+'">'+MINUS+'1</text><text x="'+(GX+SC*XMAX+6)+'" y="'+(CY-8)+'" font-style="italic">x</text><text x="'+(GX+8)+'" y="'+(CY-1.38*R+6)+'" font-style="italic">y</text></g>';
+    s+=tickLabels(GX,SC,CY,XMAX,0);
+    // Kreis
+    s+='<circle cx="'+CX+'" cy="'+CY+'" r="'+R+'" fill="none" stroke="var(--ink)" stroke-width="1.8"/>';
+    // Graph: schwache Kurve + Spur
+    s+='<path d="'+path(Math.sin,0,XMAX,GX,SC,CY,R)+'" fill="none" stroke="var(--sin)" stroke-width="2" opacity=".22"/>';
+    if(st.cos) s+='<path d="'+path(Math.cos,0,XMAX,GX,SC,CY,R)+'" fill="none" stroke="var(--f)" stroke-width="2" opacity=".22"/>';
+    if(st.deg>0){ s+='<path d="'+path(Math.sin,0,x,GX,SC,CY,R)+'" fill="none" stroke="var(--sin)" stroke-width="3.4"/>';
+      if(st.cos) s+='<path d="'+path(Math.cos,0,x,GX,SC,CY,R)+'" fill="none" stroke="var(--f)" stroke-width="3.4"/>'; }
+    // Nullstellen
+    if(st.zeros){ for(let k=0;k<=4;k++) s+='<circle cx="'+(GX+SC*k*PI)+'" cy="'+CY+'" r="6" fill="var(--panel)" stroke="var(--sin)" stroke-width="2.5"/>';
+      if(st.cos) for(let k=0;k<4;k++) s+='<circle cx="'+(GX+SC*(PI/2+k*PI))+'" cy="'+CY+'" r="6" fill="var(--panel)" stroke="var(--f)" stroke-width="2.5"/>'; }
+    // Bogen
+    if(st.arc&&st.deg>0){ const m=x-TAU*Math.floor((x-1e-9)/TAU); let d='';const n=Math.max(2,Math.ceil(m/0.03)); for(let i=0;i<=n;i++){const a=m*i/n; d+=(i?'L':'M')+(CX+R*Math.cos(a)).toFixed(1)+' '+(CY-R*Math.sin(a)).toFixed(1);}
+      s+='<path d="'+d+'" fill="none" stroke="var(--arc)" stroke-width="5" stroke-linecap="round"/>';
+      s+='<line x1="'+GX+'" x2="'+gx+'" y1="'+(CY+0)+'" y2="'+(CY+0)+'" stroke="var(--arc)" stroke-width="5" stroke-linecap="round" opacity=".9"/>'; }
+    // Radius, Segmente
+    s+='<line x1="'+CX+'" y1="'+CY+'" x2="'+Px+'" y2="'+Py+'" stroke="var(--ink)" stroke-width="1.6"/>';
+    s+='<line x1="'+Px+'" y1="'+Py+'" x2="'+Px+'" y2="'+CY+'" stroke="var(--sin)" stroke-width="4"/>';
+    if(st.cos) s+='<line x1="'+Px+'" y1="'+Py+'" x2="'+CX+'" y2="'+Py+'" stroke="var(--f)" stroke-width="4"/>';
+    // Verbindung zur Spur
+    s+='<line x1="'+Px+'" y1="'+Py+'" x2="'+gx+'" y2="'+Py+'" stroke="var(--sin)" stroke-width="1.6" stroke-dasharray="4 5"/>';
+    s+='<circle cx="'+gx+'" cy="'+Py+'" r="6.5" fill="var(--sin)" stroke="var(--panel)" stroke-width="2"/>';
+    if(st.cos) s+='<circle cx="'+gx+'" cy="'+(CY-R*cx)+'" r="6.5" fill="var(--f)" stroke="var(--panel)" stroke-width="2"/>';
+    s+='<circle cx="'+Px+'" cy="'+Py+'" r="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.6"/>';
+    s+='<text x="'+(Px+(cx>=0?12:-12))+'" y="'+(Py+(sx>=0?-12:20))+'" font-size="16" font-weight="700" text-anchor="'+(cx>=0?'start':'end')+'" fill="var(--ink)" paint-order="stroke" stroke="var(--panel)" stroke-width="4">P</text>';
+    s+='</svg>';
+    root.querySelector('#sv'+id).innerHTML=s;
+    const ang=Math.round(st.deg); $('va').textContent=(fracPi(x)?'x = '+fracPi(x):'x ≈ '+num(x,2))+' ('+ang+'°)';
+    const isZ=Math.abs(sx)<0.0045, isZc=Math.abs(cx)<0.0045;
+    $('ro').innerHTML=(Math.abs(x)<1e-9?'x = 0':(fracPi(x)?'x = '+fracPi(x)+' ≈ '+num(x,2):'x ≈ '+num(x,2)))+' &nbsp;|&nbsp; <b style="color:var(--sin)">'+nb('sin (x) = '+num(sx))+'</b>'+(st.cos?' &nbsp;|&nbsp; <b style="color:var(--f)">'+nb('cos (x) = '+num(cx))+'</b>':'')+(st.arc?' &nbsp;|&nbsp; <b style="color:var(--arc)">Bogenlänge = x</b>':'');
+    $('lc').textContent=st.cos?nb('y = cos (x)'):'';
+  }
+  const slider=$('sl'); slider.oninput=()=>{st.deg=+slider.value;draw();};
+  $('ck').onchange=e=>{st.cos=e.target.checked;draw();}; $('ca').onchange=e=>{st.arc=e.target.checked;draw();};
+  if(cfg.zerosBox) $('cz').onchange=e=>{st.zeros=e.target.checked;draw();};
+  root.querySelectorAll('#jp'+id+' button').forEach(b=>b.onclick=()=>{st.deg=+b.dataset.d;slider.value=st.deg;draw();});
+  let raf=null,last=0; const btn=$('pl');
+  function tick(t){ if(!st.play) return; const dt=Math.min(50,t-last)/1000; last=t; st.deg+=60*dt; if(st.deg>=720){st.deg=720;st.play=false;btn.textContent='Animation starten';} slider.value=Math.round(st.deg); draw(); if(st.play) raf=requestAnimationFrame(tick); }
+  btn.onclick=()=>{ if(st.play){st.play=false;btn.textContent='Animation starten';return;} if(st.deg>=720) st.deg=0; st.play=true; btn.textContent='Animation anhalten'; last=performance.now(); raf=requestAnimationFrame(tick); };
+  draw();
+}
+/* ---------- Verschiebung Sinus -> Kosinus ---------- */
+function shiftWidget(root,id){
+  const W=880,H=300,X0=330,SC=62,Y0=150,R=100, XMIN=-PI-0.4, XMAX=3*PI+0.4; const st={deg:0};
+  const gx=x=>X0+SC*x;
+  root.innerHTML='<div class="panel"><div class="legend"><span style="color:var(--sin)">y = sin (x)</span><span style="color:var(--f)">y = cos (x)</span><span style="color:var(--arc)" id="ls'+id+'"></span></div><div class="svgbox" id="sv'+id+'"></div><div id="ro'+id+'" style="min-height:1.6em;margin-top:6px"></div>'+
+   '<div class="ctl"><span>Verschiebung</span><input type="range" min="0" max="90" step="1" value="0" id="sl'+id+'" aria-label="Verschiebung des Graphen"><span id="va'+id+'" style="font-weight:700;min-width:8em;color:var(--arc)"></span></div><div class="btns"><button class="sm" type="button" data-d="0">0</button><button class="sm" type="button" data-d="30">π/6</button><button class="sm" type="button" data-d="60">π/3</button><button class="sm" type="button" data-d="90">π/2</button></div></div>';
+  const $=s=>root.querySelector('#'+s+id);
+  function draw(){ const c=st.deg*PI/180; const f=x=>Math.sin(x+c);
+    let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Verschiebung des Sinusgraphen">'+arrowDefs().replace(/%ID%/g,id).replace(/%ID%/g,id);
+    s+='<g stroke="var(--line)">'; for(let n=Math.ceil(XMIN/(PI/2));n<=Math.floor(XMAX/(PI/2));n++) s+='<line x1="'+gx(n*PI/2)+'" x2="'+gx(n*PI/2)+'" y1="'+(Y0-1.4*R)+'" y2="'+(Y0+1.4*R)+'"/>'; for(let y=-1;y<=1;y+=.5) s+='<line x1="'+gx(XMIN)+'" x2="'+gx(XMAX)+'" y1="'+(Y0-R*y)+'" y2="'+(Y0-R*y)+'"/>'; s+='</g>';
+    s+='<g stroke="var(--ink)" stroke-width="1.6"><line x1="'+gx(XMIN)+'" x2="'+(gx(XMAX)+8)+'" y1="'+Y0+'" y2="'+Y0+'" marker-end="url(#ak'+id+')"/><line x1="'+gx(0)+'" x2="'+gx(0)+'" y1="'+(Y0+1.4*R)+'" y2="'+(Y0-1.45*R)+'" marker-end="url(#ak'+id+')"/></g>';
+    s+='<g font-size="13" fill="var(--ink)"><text x="'+(gx(0)-16)+'" y="'+(Y0-R+5)+'">1</text><text x="'+(gx(0)-30)+'" y="'+(Y0+R+5)+'">'+MINUS+'1</text></g>';
+    s+=tickLabels(gx(0),SC,Y0,XMAX,XMIN);
+    s+='<path d="'+path(Math.sin,XMIN,XMAX,gx(0),SC,Y0,R)+'" fill="none" stroke="var(--sin)" stroke-width="3"/>';
+    s+='<path d="'+path(Math.cos,XMIN,XMAX,gx(0),SC,Y0,R)+'" fill="none" stroke="var(--f)" stroke-width="3.4" stroke-dasharray="'+(st.deg===90?'0':'0')+'"/>';
+    if(st.deg>0) s+='<path d="'+path(f,XMIN,XMAX,gx(0),SC,Y0,R)+'" fill="none" stroke="var(--arc)" stroke-width="3.4" stroke-dasharray="'+(st.deg===90?'8 7':'0')+'"/>';
+    if(st.deg>0){ s+='<line x1="'+gx(PI/2)+'" x2="'+gx(PI/2-c)+'" y1="'+(Y0-R*1.22)+'" y2="'+(Y0-R*1.22)+'" stroke="var(--arc)" stroke-width="2.4" marker-end="url(#ag'+id+')"/>';
+      s+='<line x1="'+gx(PI/2)+'" x2="'+gx(PI/2)+'" y1="'+(Y0-R)+'" y2="'+(Y0-R*1.3)+'" stroke="var(--arc)" stroke-width="1.4" stroke-dasharray="3 3"/>'; }
+    s+='</svg>'; root.querySelector('#sv'+id).innerHTML=s;
+    $('va').textContent=(st.deg===0?'0':fx(c));
+    $('ls').textContent=st.deg===0?'':nb('y = sin (x + '+fx(c)+')');
+    $('ro').innerHTML=st.deg===0?'Der Graph der Sinusfunktion liegt noch an seiner ursprünglichen Stelle.':(st.deg===90?'<b class="ok">Der grüne Graph und der Graph der Kosinusfunktion stimmen überein.</b>':'Der Graph der Sinusfunktion wurde um '+fx(c)+' in negative x-Richtung verschoben.');
+  }
+  const sl=$('sl'); sl.oninput=()=>{st.deg=+sl.value;draw();}; root.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>{st.deg=+b.dataset.d;sl.value=st.deg;draw();});
+  draw();
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  traceWidget(document.getElementById('w1'),{id:'1',start:0,cos:false,jumps:[[0,'0'],[30,'π/6'],[45,'π/4'],[60,'π/3'],[90,'π/2'],[180,'π'],[270,'3π/2'],[360,'2π'],[720,'4π']]});
+  traceWidget(document.getElementById('w3'),{id:'3',start:0,cos:true,zeros:TEACHER,zerosBox:true,jumps:[[0,'0'],[90,'π/2'],[180,'π'],[270,'3π/2'],[360,'2π'],[450,'5π/2'],[540,'3π'],[630,'7π/2'],[720,'4π']]});
+  shiftWidget(document.getElementById('w4'),'4');
+});
+</script></body></html>
