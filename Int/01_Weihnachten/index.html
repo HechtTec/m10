@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathe-Backstube</title>
+<meta name="claude:search" content="Interaktive Wiederholungsseite mit Mathe-Aufgaben zum Grundwissen der 10. Klasse in weihnachtlichem, niedlichem Design. In fünf Stationen lösen Schüler Aufgaben zu Brüchen, Gleichungen, Funktionen, Geometrie, Trigonometrie und Wahrscheinlichkeit, die Schritt für Schritt schwerer werden, mit Tipps, Sternen und Lösungswegen. Dazu gibt es drei Bonusaufgaben und eine Uhr für 30 Minuten. Auch bekannt als Mathe-Quiz, Wiederholungsspiel oder Übungsseite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Idee: Schneetag in Pastell, Karten wie Sticker mit festem Schatten, Beeren-Rot als einzige kräftige Farbe */
+:root{
+  --bg:#eef5fb; --bg2:#d9e9f6; --card:#ffffff; --ink:#26324a; --muted:#56637d;
+  --line:#d3e0ee; --berry:#c8384f; --berry-d:#9f2a3d; --pine:#2e7d5b; --gold:#f0b43c;
+  --mint:#dcf2e6; --rose:#fde4e9; --sky:#e3f0fb; --display:'Fredoka','Trebuchet MS',ui-rounded,system-ui,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101a30; --bg2:#172544; --card:#1b2a4a; --ink:#eaf0fb; --muted:#aab7d2;
+    --line:#2f4167; --pine:#62d1a0; --gold:#ffcf6b; --mint:#17463a; --rose:#4b2539; --sky:#1f3558; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101a30; --bg2:#172544; --card:#1b2a4a; --ink:#eaf0fb; --muted:#aab7d2;
+  --line:#2f4167; --pine:#62d1a0; --gold:#ffcf6b; --mint:#17463a; --rose:#4b2539; --sky:#1f3558; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);background-image:linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:400 17px/1.55 var(--body);min-height:100%}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:14px 16px 64px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:2.5rem}
+h2{font-size:1.45rem}
+p{margin:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:22px;box-shadow:0 6px 0 var(--line)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.btn{font:600 1.05rem var(--display);border:0;border-radius:999px;padding:12px 24px;cursor:pointer;background:var(--berry);color:#fff;box-shadow:0 4px 0 var(--berry-d);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--berry-d)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;padding:9px 18px}
+.btn.small{font-size:.9rem;padding:7px 14px}
+.btn.green{background:var(--pine);box-shadow:0 4px 0 #1f5a40;color:#fff}
+:root[data-theme="dark"] .btn.green{color:#0e2a1f;box-shadow:0 4px 0 #2f8e68}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.green{color:#0e2a1f;box-shadow:0 4px 0 #2f8e68}}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* Startseite */
+.hero{display:grid;grid-template-columns:1fr 150px;gap:18px;align-items:center}
+.hero .lead{font-size:1.1rem;margin-top:12px}
+.rules{margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.rules li{display:flex;gap:12px;align-items:flex-start}
+.rules .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font:600 .95rem var(--display)}
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:6px}
+.stationchip{background:var(--sky);border-radius:18px;padding:10px 8px;text-align:center;font:600 .9rem/1.2 var(--display)}
+.stationchip svg{width:40px;height:40px;display:block;margin:0 auto 4px}
+@media (max-width:520px){.hero{grid-template-columns:1fr}.hero svg.snowman{width:120px;justify-self:center;order:-1}h1{font-size:2.1rem}}
+
+/* Kopfleiste */
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.brand{font:600 1.15rem var(--display);display:flex;align-items:center;gap:8px}
+.brand svg{width:26px;height:26px}
+.chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px 12px;font:600 .95rem var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+button.chip{cursor:pointer}
+.chip.late{background:var(--rose);border-color:var(--berry)}
+.bars{display:flex;gap:10px;margin-bottom:16px}
+.grp{display:flex;gap:3px}
+.bar{flex:1;height:9px;border-radius:5px;background:var(--line)}
+.bar.ok{background:var(--pine)}
+.bar.bad{background:var(--berry)}
+.bar.skip{background:repeating-linear-gradient(45deg,var(--line),var(--line) 3px,var(--card) 3px,var(--card) 6px)}
+.bar.cur{outline:3px solid var(--gold);outline-offset:1px}
+.grp.bonus .bar{border:1.5px dashed var(--gold);background:transparent;height:9px}
+
+/* Aufgabe */
+.sthead{display:flex;gap:14px;align-items:center}
+.sthead svg{width:54px;height:54px;flex:none}
+.label{font:600 .85rem var(--display);color:var(--muted);letter-spacing:.02em}
+.lvl{color:var(--gold);letter-spacing:2px;font-size:.95rem}
+.tag{color:var(--muted);margin-top:14px}
+.q{font-size:1.18rem;margin:18px 0 6px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px;font-size:.92em}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 1px}
+.fr>span:last-child{padding:1px 3px 0}
+.answer{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.inrow{display:flex;gap:10px;align-items:center}
+input#ans{flex:1;min-width:0;font:600 1.3rem var(--display);padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input#ans:disabled{opacity:.75}
+.unit{font:600 1.2rem var(--display);color:var(--muted)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{font:600 1.15rem var(--display);text-align:center;padding:14px 10px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.sel{border-color:var(--berry);background:var(--rose)}
+.opt.badpick{opacity:.45;text-decoration:line-through;cursor:default}
+.opt.good{border-color:var(--pine);background:var(--mint)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.actions .sp{flex:1}
+.note{border-radius:16px;padding:12px 16px;margin-top:12px;border:2px solid var(--line)}
+.note.hint{background:var(--sky)}
+.note.bad{background:var(--rose);border-color:var(--berry)}
+.note.good{background:var(--mint);border-color:var(--pine)}
+.note b{font-family:var(--display);font-weight:600}
+.note .sol{margin-top:6px}
+
+/* Auswertung */
+.result{text-align:center}
+.result svg.tree{width:150px;margin:0 auto}
+.big{font:600 2.2rem var(--display);margin-top:6px}
+.score{font:600 1.15rem var(--display);color:var(--muted);margin-top:4px}
+.break{display:flex;flex-direction:column;gap:8px;text-align:left;margin-top:18px}
+.brow{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--sky);border-radius:14px;padding:8px 14px}
+.brow span:last-child{font:600 1rem var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+details{border:2px solid var(--line);border-radius:16px;padding:0 14px;background:var(--card)}
+details+details{margin-top:8px}
+summary{cursor:pointer;padding:10px 0;font:600 1rem var(--display);display:flex;gap:10px;align-items:center;justify-content:space-between}
+summary .st{font-size:.85rem;border-radius:999px;padding:1px 10px;background:var(--line)}
+summary .st.ok{background:var(--mint)}
+summary .st.shown,summary .st.bad{background:var(--rose)}
+details .body{padding:0 0 14px}
+.list{text-align:left;margin-top:20px}
+.overlay{position:fixed;inset:0;z-index:10;background:rgba(16,26,48,.55);display:grid;place-items:center;padding:16px}
+.wish{text-align:center;max-width:420px;width:100%;border-color:var(--gold)}
+.wish .emo{font-size:2.4rem;letter-spacing:6px;line-height:1.3}
+.wish h2{font-size:1.7rem;margin:10px 0 4px}
+.wish.page{max-width:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:5;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:18px;max-width:90vw;text-align:center;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main id="app"><noscript>Diese Seite braucht JavaScript.</noscript></main>
+<div id="toast" hidden role="status"></div>
+
+<script>
+"use strict";
+/* ---------- Hilfen für die Darstellung ---------- */
+const FR=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+
+const ICONS={
+  cookie:`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#e9b774" stroke="#b9803f" stroke-width="2.5"/><circle cx="17" cy="19" r="2.6" fill="#7a4a24"/><circle cx="29" cy="16" r="2.6" fill="#7a4a24"/><circle cx="31" cy="29" r="2.6" fill="#7a4a24"/><circle cx="19" cy="31" r="2.6" fill="#7a4a24"/><circle cx="24" cy="24" r="2" fill="#7a4a24"/></svg>`,
+  lights:`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 12 Q24 30 45 12" fill="none" stroke="#2e7d5b" stroke-width="2.5"/><circle cx="13.5" cy="25" r="5" fill="#d4435b"/><circle cx="24" cy="27" r="5" fill="#f0b43c"/><circle cx="34.5" cy="25" r="5" fill="#4fa3e0"/></svg>`,
+  sled:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="20" width="30" height="9" rx="3" fill="#d4435b"/><path d="M13 29 V35 M33 29 V35" stroke="#7b88a3" stroke-width="3" stroke-linecap="round"/><path d="M4 37 H38 Q44 37 44 30" fill="none" stroke="#7b88a3" stroke-width="3" stroke-linecap="round"/></svg>`,
+  star:`<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="24,6 28.7,18.5 42.1,19.1 31.6,27.5 35.2,40.4 24,33 12.8,40.4 16.4,27.5 5.9,19.1 19.3,18.5" fill="#f0b43c" stroke="#d99a1e" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  market:`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20 L24 8 L42 20 Z" fill="#d4435b"/><rect x="10" y="20" width="28" height="20" fill="#f6e3c4" stroke="#b9803f" stroke-width="2"/><rect x="18" y="27" width="12" height="13" fill="#b9803f"/></svg>`,
+  gift:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="22" width="32" height="20" rx="2" fill="#c8384f"/><rect x="6" y="16" width="36" height="8" rx="2" fill="#9f2a3d"/><rect x="21" y="16" width="6" height="26" fill="#f0b43c"/><path d="M24 16 C16 6 10 12 16 16 Z M24 16 C32 6 38 12 32 16 Z" fill="#f0b43c"/></svg>`
+};
+const SNOWMAN=`<svg class="snowman" viewBox="0 0 160 190" width="150" aria-hidden="true">
+<ellipse cx="80" cy="182" rx="50" ry="6" fill="#9bb4d6" opacity=".35"/>
+<circle cx="80" cy="135" r="42" fill="#fff" stroke="#9bb4d6" stroke-width="3"/>
+<path d="M44 118 L16 98 M30 107 L22 94 M116 118 L144 98 M130 107 L138 94" stroke="#7a5230" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="80" cy="70" r="31" fill="#fff" stroke="#9bb4d6" stroke-width="3"/>
+<rect x="58" y="20" width="44" height="28" rx="6" fill="#c8384f"/>
+<rect x="58" y="38" width="44" height="7" fill="#f0b43c"/>
+<rect x="50" y="46" width="60" height="9" rx="4.5" fill="#9f2a3d"/>
+<circle cx="70" cy="68" r="3.2" fill="#26324a"/><circle cx="90" cy="68" r="3.2" fill="#26324a"/>
+<circle cx="62" cy="78" r="5.5" fill="#f9a8b8" opacity=".75"/><circle cx="98" cy="78" r="5.5" fill="#f9a8b8" opacity=".75"/>
+<polygon points="75,74 85,74 80,87" fill="#f4903a"/>
+<circle cx="70" cy="91" r="1.8" fill="#26324a"/><circle cx="75" cy="94" r="1.8" fill="#26324a"/><circle cx="80" cy="95" r="1.8" fill="#26324a"/><circle cx="85" cy="94" r="1.8" fill="#26324a"/><circle cx="90" cy="91" r="1.8" fill="#26324a"/>
+<rect x="48" y="98" width="64" height="13" rx="6.5" fill="#2e7d5b"/>
+<rect x="92" y="104" width="15" height="34" rx="5" fill="#2e7d5b"/>
+<circle cx="80" cy="124" r="3.5" fill="#26324a"/><circle cx="80" cy="139" r="3.5" fill="#26324a"/><circle cx="80" cy="154" r="3.5" fill="#26324a"/>
+</svg>`;
+const TREE=`<svg class="tree" viewBox="0 0 160 190" aria-hidden="true">
+<polygon points="80,22 42,82 118,82" fill="#3a9a70"/>
+<polygon points="80,52 30,122 130,122" fill="#2e7d5b"/>
+<polygon points="80,88 20,166 140,166" fill="#2b6e50"/>
+<rect x="70" y="166" width="20" height="16" fill="#8a5a33"/>
+<polygon points="80,4 85,16 98,17 88,25 91,38 80,31 69,38 72,25 62,17 75,16" fill="#f0b43c" stroke="#d99a1e" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="66" cy="68" r="5" fill="#c8384f"/><circle cx="92" cy="76" r="5" fill="#f0b43c"/>
+<circle cx="56" cy="104" r="5.5" fill="#f0b43c"/><circle cx="82" cy="108" r="5.5" fill="#c8384f"/><circle cx="106" cy="112" r="5.5" fill="#6cb4ee"/>
+<circle cx="44" cy="146" r="6" fill="#c8384f"/><circle cx="76" cy="144" r="6" fill="#6cb4ee"/><circle cx="108" cy="148" r="6" fill="#f0b43c"/><circle cx="126" cy="154" r="5" fill="#c8384f"/>
+</svg>`;
+
+/* ---------- Stationen und Aufgaben ---------- */
+const ST=[
+  {n:'Teig anrühren',  tag:'Zum Warmwerden: Brüche, Prozent und Gleichungen.',               lvl:1,icon:'cookie'},
+  {n:'Lichterkette flicken', tag:'Geraden, Gleichungssysteme und Pythagoras.',                 lvl:2,icon:'lights'},
+  {n:'Schlittenhang',  tag:'Binomische Formeln, quadratische Gleichungen und ein paar Winkel.',lvl:3,icon:'sled'},
+  {n:'Sternenhimmel',  tag:'Parabeln, Körper und Trigonometrie.',                              lvl:4,icon:'star'},
+  {n:'Weihnachtsmarkt',tag:'Wachstum, Wahrscheinlichkeit und eine Textaufgabe. Hier darfst du knobeln.',lvl:5,icon:'market'},
+  {n:'Wunschzettel',   tag:'Für Schnelle: drei knifflige Zusatzaufgaben.',                     lvl:5,icon:'gift',bonus:true}
+];
+const MAIN=20;
+const T=[
+ /* Station 1 */
+ {st:0,type:'num',q:`Berechne ${FR(2,5)} : ${FR(4,15)}. Schreib das Ergebnis als Bruch oder als Dezimalzahl.`,ans:1.5,tol:1e-6,ph:'z. B. 3/4 oder 0,75',
+  hint:'Durch einen Bruch teilen heißt: mit dem Kehrbruch malnehmen.',
+  sol:`${FR(2,5)} · ${FR(15,4)} = ${FR(30,20)} = ${FR(3,2)} = 1,5`},
+ {st:0,type:'num',q:'Ein Lebkuchenherz kostet 4,80 €. Heute gibt es 25 % Rabatt. Was zahlst du?',ans:3.6,tol:0.004,unit:'€',ph:'z. B. 2,50',
+  hint:'25 % Rabatt heißt: Du zahlst noch 75 %.',
+  sol:'4,80 € · 0,75 = 3,60 €'},
+ {st:0,type:'num',q:'Löse die Gleichung 4x − 9 = 2x + 7.',ans:8,tol:1e-6,ph:'x = …',
+  hint:'Bring alle x auf eine Seite und alle Zahlen auf die andere.',
+  sol:'4x − 2x = 7 + 9, also 2x = 16 und damit x = 8.'},
+ {st:0,type:'mc',q:'Vereinfache 3(x + 4) − 2(x − 1).',opts:['x + 14','x + 10','5x + 14','x + 12'],correct:0,
+  hint:'Das Minus vor der zweiten Klammer dreht beide Vorzeichen darin um.',
+  sol:'3x + 12 − 2x + 2 = x + 14'},
+ /* Station 2 */
+ {st:1,type:'mc',q:'Die Lichterkette hängt entlang einer Geraden durch P(1 | 3) und Q(3 | 7). Welche Gleichung gehört zur Geraden?',opts:['y = 2x + 1','y = 2x + 3','y = 4x − 1','y = 0,5x + 2,5'],correct:0,
+  hint:'Berechne zuerst die Steigung m = Δy : Δx und setze dann einen Punkt ein.',
+  sol:`m = ${FR('7 − 3','3 − 1')} = 2. Punkt P einsetzen: 3 = 2 · 1 + t, also t = 1. Die Gerade ist y = 2x + 1.`},
+ {st:1,type:'num',q:'Ein Lebkuchenherz und ein Zimtstern kosten zusammen 5 €. Zwei Herzen und ein Stern kosten 8 €. Wie viel kostet ein Herz?',ans:3,tol:0.004,unit:'€',ph:'z. B. 2,50',
+  hint:'Stell zwei Gleichungen auf: h + s = 5 und 2h + s = 8. Zieh die erste von der zweiten ab.',
+  sol:'Die Differenz der Gleichungen ergibt h = 3. Dann ist s = 2. Ein Herz kostet 3 €.'},
+ {st:1,type:'num',q:'Eine Weihnachtskarte ist 12 cm breit und 5 cm hoch. Wie lang ist ihre Diagonale?',ans:13,tol:0.004,unit:'cm',ph:'Länge in cm',
+  hint:'Die Diagonale ist die Hypotenuse eines rechtwinkligen Dreiecks.',
+  sol:'d² = 12² + 5² = 144 + 25 = 169, also d = 13 cm.'},
+ {st:1,type:'num',q:'Berechne √50 · √2.',ans:10,tol:1e-6,ph:'Zahl',
+  hint:'Zwei Wurzeln darfst du unter einer gemeinsamen Wurzel zusammenfassen.',
+  sol:'√50 · √2 = √100 = 10'},
+ /* Station 3 */
+ {st:2,type:'mc',q:'Wie lautet (x + 5)² ausmultipliziert?',opts:['x² + 10x + 25','x² + 25','x² + 5x + 25','x² + 10x + 10'],correct:0,
+  hint:'Erste binomische Formel: (a + b)² = a² + 2ab + b².',
+  sol:'(x + 5)² = x² + 2 · x · 5 + 5² = x² + 10x + 25'},
+ {st:2,type:'pair',q:'Löse die Gleichung x² − 5x + 6 = 0. Gib beide Lösungen an.',ans:[2,3],tol:1e-6,ph:'z. B. 1; 4',
+  hint:'Such zwei Zahlen mit der Summe 5 und dem Produkt 6. Oder nimm die Lösungsformel.',
+  sol:`x = ${FR('5 ± √(25 − 24)','2')}, also x₁ = 2 und x₂ = 3.`},
+ {st:2,type:'num',q:'Ein 1,50 m langer Stab wirft einen Schatten von 2 m. Zur gleichen Zeit wirft ein Tannenbaum einen Schatten von 8 m. Wie hoch ist der Baum?',ans:6,tol:0.004,unit:'m',ph:'Höhe in m',
+  hint:'Strahlensatz: Höhe und Schattenlänge stehen bei beiden im gleichen Verhältnis.',
+  sol:`1,5 : 2 = h : 8, also h = ${FR('1,5 · 8','2')} = 6 m.`},
+ {st:2,type:'num',q:'Der Schlittenhügel steigt auf 100 m waagrechter Strecke um 20 m an. Wie groß ist der Steigungswinkel? Runde auf eine Nachkommastelle.',ans:11.3,tol:0.06,unit:'°',ph:'Winkel in Grad',
+  hint:'tan α = Gegenkathete : Ankathete. Dann brauchst du tan⁻¹ auf dem Taschenrechner.',
+  sol:'tan α = 20 : 100 = 0,2, also α = tan⁻¹(0,2) ≈ 11,3°.'},
+ /* Station 4 */
+ {st:3,type:'mc',q:'Bestimme den Scheitelpunkt der Parabel f(x) = x² − 6x + 5.',opts:['S(3 | −4)','S(−3 | −4)','S(3 | 4)','S(6 | 5)'],correct:0,
+  hint:'Quadratische Ergänzung: x² − 6x + 9 − 9 + 5.',
+  sol:'f(x) = (x − 3)² − 4, also S(3 | −4).'},
+ {st:3,type:'num',q:'Ein Schneeball fliegt nach der Funktion h(t) = −5t² + 10t + 1,25 (t in Sekunden, h in Metern). Wie hoch kommt er höchstens?',ans:6.25,tol:0.004,unit:'m',ph:'Höhe in m',
+  hint:'Der höchste Punkt ist der Scheitelpunkt der Parabel. Er liegt bei t = −b : (2a).',
+  sol:'t = −10 : (−10) = 1. Dann ist h(1) = −5 + 10 + 1,25 = 6,25 m.'},
+ {st:3,type:'num',q:'Eine Zuckerhut-Mütze ist ein Kegel mit Radius 3 cm und Höhe 4 cm. Wie groß ist das Volumen? Runde auf eine Nachkommastelle.',ans:37.7,tol:0.06,unit:'cm³',ph:'Volumen in cm³',
+  hint:`Für den Kegel gilt V = ${FR(1,3)} · π · r² · h.`,
+  sol:`V = ${FR(1,3)} · π · 3² · 4 = 12π ≈ 37,7 cm³.`},
+ {st:3,type:'num',q:'Du stehst 20 m vom Rathausturm entfernt und siehst seine Spitze unter einem Winkel von 35°. Wie hoch ist der Turm? Deine Augenhöhe zählt nicht mit. Runde auf eine Nachkommastelle.',ans:14.0,tol:0.06,unit:'m',ph:'Höhe in m',
+  hint:'tan 35° = Höhe : 20 m.',
+  sol:'h = 20 m · tan 35° ≈ 14,0 m.'},
+ /* Station 5 */
+ {st:4,type:'num',q:'Ein Schneemann schmilzt. Pro Stunde verliert er 15 % seines Schnees. Am Anfang sind es 200 Liter. Wie viel Schnee ist nach 3 Stunden noch übrig? Runde auf eine Nachkommastelle.',ans:122.8,tol:0.06,unit:'l',ph:'Menge in Litern',
+  hint:'Pro Stunde bleiben 85 % übrig. Der Wachstumsfaktor ist also 0,85.',
+  sol:'200 · 0,85³ = 200 · 0,614125 ≈ 122,8 Liter.'},
+ {st:4,type:'num',q:'Im Beutel liegen 5 rote und 3 grüne Kugeln. Du ziehst zweimal ohne Zurücklegen. Wie wahrscheinlich sind zwei rote Kugeln? Antworte als Bruch oder auf drei Nachkommastellen gerundet.',ans:5/14,tol:0.001,ph:'z. B. 1/4 oder 0,250',
+  hint:'Beim zweiten Zug liegen nur noch 7 Kugeln im Beutel, und eine rote fehlt.',
+  sol:`P = ${FR(5,8)} · ${FR(4,7)} = ${FR(20,56)} = ${FR(5,14)} ≈ 0,357.`},
+ {st:4,type:'num',q:'Eine Lichterkette hat 3 Lampen. Jede brennt unabhängig von den anderen mit 90 % Wahrscheinlichkeit. Wie wahrscheinlich fällt mindestens eine aus? Antworte als Dezimalzahl oder in Prozent.',ans:0.271,tol:0.0006,ph:'z. B. 0,5 oder 50 %',
+  hint:'Rechne mit dem Gegenereignis: Alle drei Lampen brennen.',
+  sol:'P(alle brennen) = 0,9³ = 0,729. Also P(mindestens eine fällt aus) = 1 − 0,729 = 0,271, das sind 27,1 %.'},
+ {st:4,type:'pair',q:'Ein rechteckiges Lebkuchenblech hat 38 cm Umfang und 84 cm² Fläche. Wie lang sind die beiden Seiten? Gib beide an.',ans:[7,12],tol:1e-6,ph:'z. B. 5; 14',
+  hint:'Aus dem Umfang folgt a + b = 19. Setz b = 19 − a in a · b = 84 ein.',
+  sol:'a · (19 − a) = 84 führt auf a² − 19a + 84 = 0. Die Lösungen sind 7 und 12. Das Blech ist 7 cm mal 12 cm groß.'},
+ /* Bonus */
+ {st:5,type:'num',q:'Ein Sparbuch wächst jedes Jahr um 4 %. Nach wie vielen vollen Jahren hat sich das Guthaben mindestens verdoppelt?',ans:18,tol:1e-6,unit:'Jahre',ph:'Anzahl der Jahre',
+  hint:'Löse 1,04ⁿ ≥ 2, entweder durch Ausprobieren oder mit dem Logarithmus.',
+  sol:'n ≥ lg 2 : lg 1,04 ≈ 17,67. Nach 17 Jahren ist das Guthaben das 1,95-Fache, nach 18 Jahren das 2,03-Fache. Es sind also 18 Jahre.'},
+ {st:5,type:'num',q:`Löse die Gleichung ${FR('x',3)} + ${FR('x',4)} = 14.`,ans:24,tol:1e-6,ph:'x = …',
+  hint:'Mach die Brüche gleichnamig. Der Hauptnenner ist 12.',
+  sol:`${FR('4x',12)} + ${FR('3x',12)} = 14, also ${FR('7x',12)} = 14 und damit x = 24.`},
+ {st:5,type:'num',q:'Ein Dreieck hat die Seiten 7 cm und 9 cm. Sie schließen einen Winkel von 50° ein. Wie groß ist die Fläche? Runde auf eine Nachkommastelle.',ans:24.1,tol:0.06,unit:'cm²',ph:'Fläche in cm²',
+  hint:`Die Fläche ist A = ${FR(1,2)} · a · b · sin γ.`,
+  sol:`A = ${FR(1,2)} · 7 · 9 · sin 50° ≈ 24,1 cm².`}
+];
+
+/* ---------- Eingaben lesen und prüfen ---------- */
+function parseNum(raw){
+  if(raw==null) return NaN;
+  let s=String(raw).toLowerCase();
+  if(s.includes('=')) s=s.split('=').pop();
+  s=s.replace(/[−–—]/g,'-').replace(/\s+/g,'');
+  const pct=s.includes('%');
+  s=s.replace(/,/g,'.').replace(/[^0-9.\/\-]/g,'');
+  if(!s) return NaN;
+  let v;
+  if(s.includes('/')){
+    const p=s.split('/');
+    if(p.length!==2||!p[0]||!p[1]) return NaN;
+    const a=parseFloat(p[0]), b=parseFloat(p[1]);
+    if(!isFinite(a)||!isFinite(b)||b===0) return NaN;
+    v=a/b;
+  }else{
+    if(!/^-?\d*\.?\d+$/.test(s)) return NaN;
+    v=parseFloat(s);
+  }
+  return pct? v/100 : v;
+}
+function parsePair(raw){
+  let s=String(raw||'').toLowerCase().replace(/\s*=\s*/g,'=').replace(/\bund\b/g,';').replace(/[|]/g,';');
+  let parts=s.split(';').map(x=>x.trim()).filter(Boolean);
+  if(parts.length===1) parts=s.split(/\s+/).filter(Boolean).map(x=>x.replace(/,$/,''));
+  if(parts.length!==2) return null;
+  const v=parts.map(parseNum);
+  return v.every(isFinite)? v : null;
+}
+function isCorrect(t,c){
+  if(t.type==='mc') return c.sel===t.correct;
+  if(t.type==='num'){ const v=parseNum(c.val); return isFinite(v)&&Math.abs(v-t.ans)<=t.tol; }
+  const p=parsePair(c.val); if(!p) return false;
+  const a=[...p].sort((x,y)=>x-y), b=[...t.ans].sort((x,y)=>x-y);
+  return Math.abs(a[0]-b[0])<=t.tol&&Math.abs(a[1]-b[1])<=t.tol;
+}
+
+/* ---------- Zustand ---------- */
+const LIMIT=30*60;
+function freshCur(){ return {tries:0,hint:false,done:false,sel:null,bad:[],val:'',msg:'',msgType:''}; }
+function freshState(){
+  return {screen:'start',idx:0,res:T.map(()=>({status:'open',pts:0})),cur:freshCur(),startedAt:null,endedAt:null,bonusStarted:false,warned:false,confirmEnd:false,showWish:false};
+}
+let S=freshState();
+const app=document.getElementById('app');
+
+/* ---------- Ansichten ---------- */
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const lvlStars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+
+function topbar(){
+  const pts=S.res.reduce((a,r)=>a+r.pts,0);
+  return `<div class="top">
+    <div class="brand">${ICONS.star}<span>Mathe-Backstube</span></div>
+    <div class="chips">
+      <span class="chip" title="Sterne">★ ${pts}</span>
+      <button class="chip" id="timer" data-act="timer" aria-label="Uhr, 30 Minuten">30:00</button>
+      <button class="btn ghost small" data-act="end">${S.confirmEnd?'Wirklich auswerten?':'Auswerten'}</button>
+    </div>
+  </div>`;
+}
+function bars(){
+  const groups=[];
+  ST.forEach((s,si)=>{
+    const idxs=T.map((t,i)=>t.st===si?i:-1).filter(i=>i>=0);
+    const cells=idxs.map(i=>{
+      const r=S.res[i]; let c='bar';
+      if(r.status==='ok') c+=' ok'; else if(r.status==='shown') c+=' bad'; else if(r.status==='skip') c+=' skip';
+      if(S.screen==='task'&&i===S.idx) c+=' cur';
+      return `<span class="${c}"></span>`;
+    }).join('');
+    groups.push(`<div class="grp${s.bonus?' bonus':''}" style="flex:${idxs.length}">${cells}</div>`);
+  });
+  return `<div class="bars" aria-hidden="true">${groups.join('')}</div>`;
+}
+
+function startView(){
+  const chips=ST.slice(0,5).map(s=>`<div class="stationchip">${ICONS[s.icon]}${s.n}</div>`).join('');
+  return `<div class="stack">
+  <div class="card">
+    <div class="hero">
+      <div>
+        <h1>Die Mathe-Backstube</h1>
+        <p class="lead">Heute backen wir Grundwissen. Du gehst durch fünf Stationen, und es wird mit jeder ein Stück schwerer. Für alles zusammen reichen etwa 30 Minuten.</p>
+      </div>
+      ${SNOWMAN}
+    </div>
+    <ul class="rules">
+      <li><span class="n">1</span><span>Für jede Aufgabe gibt es bis zu 3 Sterne. Wer mehrere Anläufe oder einen Tipp braucht, bekommt weniger.</span></li>
+      <li><span class="n">2</span><span>Taschenrechner und Schmierpapier sind erlaubt. Dezimalzahlen schreibst du mit Komma oder Punkt, Brüche mit Schrägstrich, zum Beispiel 3/4.</span></li>
+      <li><span class="n">3</span><span>Steckst du fest, darfst du die Aufgabe überspringen. Alle Lösungswege siehst du am Ende.</span></li>
+    </ul>
+  </div>
+  <div class="card"><h2>Deine Stationen</h2><div class="stations" style="margin-top:12px">${chips}</div></div>
+  <div class="row" style="justify-content:space-between"><button class="btn" data-act="start" id="go">Los geht's</button><span class="label">Die Uhr startet mit dem Knopf.</span></div>
+  </div>`;
+}
+
+function taskView(){
+  const t=T[S.idx], s=ST[t.st], c=S.cur;
+  const inStation=T.map((x,i)=>x.st===t.st?i:-1).filter(i=>i>=0);
+  const first=inStation[0]===S.idx;
+  const label=s.bonus?`Bonus ${S.idx-MAIN+1} von ${T.length-MAIN}`:`Station ${t.st+1} von 5 · Aufgabe ${S.idx+1} von ${MAIN}`;
+  let ans='';
+  if(t.type==='mc'){
+    ans=`<div class="opts" role="group" aria-label="Antworten">`+t.opts.map((o,i)=>{
+      let cls='opt';
+      if(c.bad.includes(i)) cls+=' badpick';
+      else if(c.sel===i&&!c.done) cls+=' sel';
+      if(c.done&&i===t.correct) cls+=' good';
+      return `<button class="${cls}" data-act="pick" data-i="${i}" ${(c.done||c.bad.includes(i))?'disabled':''}>${o}</button>`;
+    }).join('')+`</div>`;
+  }else{
+    ans=`<div class="inrow"><input id="ans" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t.ph||''}" aria-label="Deine Antwort" value="${(c.val||'').replace(/"/g,'&quot;')}" ${c.done?'disabled':''}>${t.unit?`<span class="unit">${t.unit}</span>`:''}</div>`;
+  }
+  let notes='';
+  if(c.hint&&!c.done) notes+=`<div class="note hint"><b>Tipp.</b> ${t.hint}</div>`;
+  if(c.msg&&!c.done) notes+=`<div class="note ${c.msgType==='bad'?'bad':'hint'}" role="status">${c.msg}</div>`;
+  let actions='';
+  if(c.done){
+    const r=S.res[S.idx];
+    const head=r.status==='ok'?`${['Genau.','Stimmt.','Sauber gerechnet.','Passt.'][S.idx%4]} <b>${stars(r.pts)}</b>`:`Hier der Lösungsweg. Für diese Aufgabe gibt es keine Sterne.`;
+    notes+=`<div class="note ${r.status==='ok'?'good':'hint'}" role="status"><div>${head}</div><div class="sol">${t.sol}</div></div>`;
+    actions=`<div class="actions"><span class="sp"></span><button class="btn green" data-act="next" id="next">Weiter</button></div>`;
+  }else{
+    actions=`<div class="actions">
+      <button class="btn" data-act="check" id="check">Prüfen</button>
+      ${c.hint?'':`<button class="btn ghost small" data-act="hint">Tipp</button>`}
+      ${c.tries>=2?`<button class="btn ghost small" data-act="show">Lösung zeigen</button>`:''}
+      <span class="sp"></span>
+      <button class="btn ghost small" data-act="skip">Überspringen</button>
+    </div>`;
+  }
+  return `${topbar()}${bars()}
+  <div class="card">
+    <div class="sthead">${ICONS[s.icon]}<div><div class="label">${label}</div><h2>${s.n}</h2><div class="lvl" aria-label="Schwierigkeit ${s.lvl} von 5">${lvlStars(s.lvl)}</div></div></div>
+    ${first?`<p class="tag">${s.tag}</p>`:''}
+    <p class="q">${t.q}</p>
+    <div class="answer">${ans}</div>
+    ${notes}
+    ${actions}
+  </div>`;
+}
+
+function checkpointView(){
+  const pts=S.res.slice(0,MAIN).reduce((a,r)=>a+r.pts,0);
+  return `${topbar()}${bars()}
+  <div class="card result">
+    ${TREE}
+    <h2 class="big">Hauptweg geschafft</h2>
+    <p class="score">${pts} von ${MAIN*3} Sternen</p>
+    <p style="margin-top:14px">Du hast alle fünf Stationen durch. Wenn noch Zeit ist, warten drei Zusatzaufgaben auf dich.</p>
+    <div class="row" style="justify-content:center;margin-top:18px">
+      <button class="btn" data-act="bonus">Bonus starten</button>
+      <button class="btn ghost" data-act="result">Auswertung ansehen</button>
+    </div>
+  </div>`;
+}
+
+function resultView(){
+  const scope=S.bonusStarted?T.length:MAIN;
+  const pts=S.res.slice(0,scope).reduce((a,r)=>a+r.pts,0), max=scope*3, ratio=pts/max;
+  let tier,txt;
+  if(ratio>=.85){tier='Meisterbäcker';txt='Fast alles richtig. Mehr Grundwissen passt kaum in einen Lebkuchen.';}
+  else if(ratio>=.65){tier='Backstuben-Profi';txt='Das lief gut. Nur wenige Aufgaben haben dich ausgebremst.';}
+  else if(ratio>=.4){tier='Plätzchen-Bäcker';txt='Das Gerüst steht. Ein paar Stellen schaust du dir unten noch einmal an.';}
+  else{tier='Zimtstern-Lehrling';txt='Einiges sitzt noch nicht. Die Lösungswege unten helfen dir beim nächsten Anlauf.';}
+  const el=Math.max(0,Math.round(((S.endedAt||Date.now())-(S.startedAt||Date.now()))/1000));
+  const brk=ST.map((s,si)=>{
+    const idxs=T.map((t,i)=>t.st===si&&i<scope?i:-1).filter(i=>i>=0);
+    if(!idxs.length) return '';
+    const p=idxs.reduce((a,i)=>a+S.res[i].pts,0);
+    return `<div class="brow"><span>${s.n}</span><span>${p} von ${idxs.length*3}</span></div>`;
+  }).join('');
+  const names={ok:'richtig',shown:'Lösung angesehen',skip:'übersprungen',open:'nicht bearbeitet'};
+  const list=T.slice(0,scope).map((t,i)=>{
+    const r=S.res[i];
+    return `<details><summary><span>Aufgabe ${i+1} · ${ST[t.st].n}</span><span class="st ${r.status==='ok'?'ok':(r.status==='shown'?'shown':'')}">${names[r.status]}${r.status==='ok'?' '+stars(r.pts):''}</span></summary><div class="body"><p>${t.q}</p><div class="note good" style="margin-top:10px"><b>Lösung.</b> <div class="sol">${t.sol}</div></div></div></details>`;
+  }).join('');
+  return `<div class="stack">
+  <div class="card result">
+    ${TREE}
+    <div class="label" style="margin-top:6px">Dein Titel</div>
+    <div class="big">${tier}</div>
+    <p class="score">${pts} von ${max} Sternen · ${Math.floor(el/60)} min ${String(el%60).padStart(2,'0')} s</p>
+    <p style="margin-top:12px">${txt}</p>
+    <div class="break">${brk}</div>
+    <div class="row" style="justify-content:center;margin-top:20px"><button class="btn" data-act="again">Noch einmal von vorn</button></div>
+  </div>
+  <div class="card"><h2>Alle Lösungswege</h2><div class="list" style="margin-top:12px">${list}</div></div>
+  <div class="card wish page"><div class="emo" aria-hidden="true">🎄⛄🎁</div><h2>Herr Hechtel wünscht schöne Ferien! ❄️✨</h2></div>
+  ${S.showWish?`<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="wishtitle"><div class="card wish"><div class="emo" aria-hidden="true">🎄⛄🎁</div><h2 id="wishtitle">Herr Hechtel wünscht schöne Ferien! ❄️✨</h2><div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="wishbtn" data-act="closewish">Danke, gleichfalls! 🎅</button></div></div></div>`:''}
+  </div>`;
+}
+
+/* ---------- Ablauf ---------- */
+function render(){
+  if(S.screen==='start') app.innerHTML=startView();
+  else if(S.screen==='task') app.innerHTML=taskView();
+  else if(S.screen==='check') app.innerHTML=checkpointView();
+  else app.innerHTML=resultView();
+  updateTimer();
+  if(S.screen==='result'&&S.showWish){ const w=document.getElementById('wishbtn'); if(w) try{w.focus({preventScroll:true});}catch(e){} }
+  if(S.screen==='task'&&!S.cur.done){
+    const i=document.getElementById('ans');
+    if(i&&!S.cur.noFocus){ try{i.focus({preventScroll:true}); const l=i.value.length; i.setSelectionRange(l,l);}catch(e){} }
+  }
+}
+function finish(status){
+  const c=S.cur, r=S.res[S.idx];
+  c.done=true; r.status=status;
+  r.pts=status==='ok'?Math.max(1,3-(c.tries-1)-(c.hint?1:0)):0;
+}
+function advance(){
+  if(S.idx===MAIN-1&&!S.bonusStarted){ S.screen='check'; S.cur=freshCur(); render(); window.scrollTo(0,0); return; }
+  if(S.idx===T.length-1){ goResult(); return; }
+  S.idx++; S.cur=freshCur(); render(); window.scrollTo(0,0);
+}
+function goResult(){ S.screen='result'; S.endedAt=Date.now(); S.confirmEnd=false; S.showWish=true; render(); window.scrollTo(0,0); }
+
+function act(a,b){
+  const t=T[S.idx], c=S.cur;
+  if(a==='start'){ S.startedAt=Date.now(); S.screen='task'; S.idx=0; S.cur=freshCur(); render(); return; }
+  if(a==='timer'){ const el=document.getElementById('timer'); el.style.visibility=el.style.visibility==='hidden'?'visible':'hidden'; return; }
+  if(a==='end'){
+    if(S.confirmEnd){ goResult(); return; }
+    S.confirmEnd=true; render();
+    setTimeout(()=>{ if(S.confirmEnd&&S.screen!=='result'){ S.confirmEnd=false; render(); } },4000);
+    return;
+  }
+  if(a==='bonus'){ S.bonusStarted=true; S.idx=MAIN; S.screen='task'; S.cur=freshCur(); render(); window.scrollTo(0,0); return; }
+  if(a==='result'){ goResult(); return; }
+  if(a==='again'){ S=freshState(); render(); window.scrollTo(0,0); return; }
+  if(a==='closewish'){ S.showWish=false; render(); return; }
+  if(S.screen!=='task') return;
+  if(a==='pick'){ if(c.done) return; c.sel=+b.dataset.i; c.msg=''; render(); return; }
+  if(a==='hint'){ c.hint=true; c.noFocus=false; render(); return; }
+  if(a==='skip'){ S.res[S.idx].status='skip'; advance(); return; }
+  if(a==='show'){ finish('shown'); render(); return; }
+  if(a==='next'){ advance(); return; }
+  if(a==='check'){
+    if(c.done) return;
+    if(t.type==='mc'){
+      if(c.sel==null){ c.msg='Wähle zuerst eine Antwort aus.'; c.msgType='info'; render(); return; }
+    }else{
+      const raw=(c.val||'').trim();
+      if(!raw){ c.msg='Schreib zuerst eine Antwort in das Feld.'; c.msgType='info'; render(); return; }
+      const readable=t.type==='num'?isFinite(parseNum(raw)):!!parsePair(raw);
+      if(!readable){
+        c.msg=t.type==='num'?'Das kann ich nicht als Zahl lesen. Schreib zum Beispiel 3,5 oder 7/2.':'Ich brauche zwei Zahlen, getrennt durch ein Semikolon. Zum Beispiel: 2; 5.';
+        c.msgType='info'; render(); return;
+      }
+    }
+    c.tries++;
+    if(isCorrect(t,c)){ finish('ok'); }
+    else{
+      if(t.type==='mc'){ c.bad.push(c.sel); c.sel=null; c.msg='Diese Antwort passt nicht. Probier eine andere.'; }
+      else c.msg='Das stimmt noch nicht. Schau noch einmal auf deine Rechnung.';
+      c.msgType='bad';
+    }
+    render();
+  }
+}
+app.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b&&!b.disabled) act(b.dataset.act,b); });
+app.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='ans'){ e.preventDefault(); act('check'); } });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.showWish){ S.showWish=false; render(); } });
+app.addEventListener('input',e=>{ if(e.target.id==='ans') S.cur.val=e.target.value; });
+
+/* ---------- Uhr ---------- */
+function updateTimer(){
+  const el=document.getElementById('timer'); if(!el||!S.startedAt||S.screen==='result') return;
+  const used=Math.floor((Date.now()-S.startedAt)/1000), left=LIMIT-used;
+  if(left>=0){ el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'); el.classList.remove('late'); }
+  else{ el.textContent='Zeit um'; el.classList.add('late'); }
+  if(left<0&&!S.warned){
+    S.warned=true;
+    const t=document.getElementById('toast');
+    t.textContent='Die 30 Minuten sind um. Mach die aktuelle Aufgabe fertig und tippe dann auf Auswerten.';
+    t.hidden=false; setTimeout(()=>{t.hidden=true;},9000);
+  }
+}
+setInterval(updateTimer,1000);
+
+/* ---------- Schnee ---------- */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c=document.getElementById('snow'), x=c.getContext('2d'); let w=0,h=0;
+  const flakes=Array.from({length:55},()=>({x:Math.random(),y:Math.random(),r:1.2+Math.random()*2.8,s:.25+Math.random()*.6,p:Math.random()*6.28}));
+  function size(){ w=c.width=innerWidth; h=c.height=innerHeight; }
+  size(); addEventListener('resize',size);
+  function tick(t){
+    x.clearRect(0,0,w,h);
+    x.fillStyle='rgba(255,255,255,.95)'; x.strokeStyle='rgba(140,170,210,.55)'; x.lineWidth=1;
+    for(const f of flakes){
+      f.y+=f.s*.0007; if(f.y>1.02){ f.y=-.02; f.x=Math.random(); }
+      const px=(f.x+Math.sin(t/1500+f.p)*.012)*w, py=f.y*h;
+      x.beginPath(); x.arc(px,py,f.r,0,6.283); x.fill(); x.stroke();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* ---------- Start (mit Wiederherstellung nach einer neuen Version) ---------- */
+function boot(d){
+  if(d&&d.S&&d.S.res&&d.S.res.length===T.length){ S=Object.assign(freshState(),d.S); }
+  render();
+}
+try{ window.claude?.hot?.snapshot(()=>({S})); }catch(e){}
+if(window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
